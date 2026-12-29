@@ -1,0 +1,39 @@
+/* RX65NのUSB0とTinyUSBをつなぐ部分 (クロック、端子、割り込み) */
+#include "FreeRTOS.h"
+#include "iodefine.h"
+#include "tusb.h"
+#include "device/dcd.h"
+#include "usb_port.h"
+
+#define SLI_USB0_USBI0  62      /* USB0割り込みの要因番号 */
+
+void usb_port_init(void)
+{
+    SYSTEM.PRCR.WORD = 0xA503;          /* クロック・モジュールストップの保護解除 */
+    SYSTEM.SCKCR2.WORD = 0x0041;        /* USBクロック = PLL 240MHz / 5 = 48MHz */
+    (void)SYSTEM.SCKCR2.WORD;
+    MSTP(USB0) = 0;                     /* USB0に動作クロックを供給 */
+    (void)MSTP(USB0);
+    SYSTEM.PRCR.WORD = 0xA500;
+
+    MPC.PWPR.BIT.B0WI = 0;
+    MPC.PWPR.BIT.PFSWE = 1;
+    MPC.P16PFS.BYTE = 0x11;             /* P16 = USB0_VBUS (接続の検出) */
+    MPC.PWPR.BIT.PFSWE = 0;
+    MPC.PWPR.BIT.B0WI = 1;
+    PORT1.PMR.BIT.B6 = 1;
+
+    ICU.SLIBR185.BYTE = SLI_USB0_USBI0; /* USB0割り込みをベクタ185に割り当て */
+    IR(PERIB, INTB185) = 0;
+    /* 割り込みの中でTinyUSBがFreeRTOSのキューを使うため、この値を超えてはならない。許可はTinyUSBが行う */
+    IPR(PERIB, INTB185) = configMAX_SYSCALL_INTERRUPT_PRIORITY;
+}
+
+void __attribute__((interrupt)) usb0_usbi0_isr(void)
+{
+    tud_int_handler(0);
+    /* RX用のドライバは、VBUSが消えても「抜かれた」と通知しないため、ここで補う (tud_umount_cbが呼ばれる) */
+    if (USB0.INTSTS0.BIT.VBSTS == 0 && tud_connected()) {
+        dcd_event_bus_signal(0, DCD_EVENT_UNPLUGGED, true);
+    }
+}

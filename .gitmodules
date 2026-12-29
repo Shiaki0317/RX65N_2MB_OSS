@@ -1,0 +1,9 @@
+[submodule "usb/cdc_echo/third_party/tinyusb"]
+	path = usb/cdc_echo/third_party/tinyusb
+	url = https://github.com/hathach/tinyusb.git
+[submodule "usb/cdc_led/third_party/tinyusb"]
+	path = usb/cdc_led/third_party/tinyusb
+	url = https://github.com/hathach/tinyusb.git
+[submodule "usb/hid_keyboard/third_party/tinyusb"]
+	path = usb/hid_keyboard/third_party/tinyusb
+	url = https://github.com/hathach/tinyusb.git

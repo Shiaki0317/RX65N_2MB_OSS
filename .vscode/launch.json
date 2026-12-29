@@ -1,0 +1,215 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "RX65N: E2 Lite",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/demo/build/rsk_rx65n_demo.elf",
+      "cwd": "${workspaceFolder}/demo",
+      "MIMode": "gdb",
+      "targetArchitecture": "arm",
+      "stopAtEntry": true,
+      "miDebuggerPath": "${env:HOME}/.local/share/renesas/e2_studio/toolchains/gcc-14.2.0.202511-GNURX-ELF/gcc_14.2.0.202511_rx_elf/bin/rx-elf-gdb",
+      "preLaunchTask": "Build",
+      "debugServerPath": "${workspaceFolder}/demo/scripts/gdbserver.sh",
+      "serverStarted": "GDB: 61234",
+      "filterStdout": true,
+      "serverLaunchTimeout": 40000,
+      "customLaunchSetupCommands": [
+        {
+          "text": "file ${workspaceFolder}/demo/build/rsk_rx65n_demo.elf"
+        },
+        {
+          "text": "-gdb-set mi-async on"
+        },
+        {
+          "text": "-gdb-set non-stop on"
+        },
+        {
+          "text": "source ${workspaceFolder}/demo/scripts/e2lite_launch.gdb"
+        }
+      ],
+      "launchCompleteCommand": "exec-continue"
+    },
+    {
+      "name": "RX65N: Simulator",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/demo/build/rsk_rx65n_demo.elf",
+      "cwd": "${workspaceFolder}/demo",
+      "MIMode": "gdb",
+      "targetArchitecture": "arm",
+      "stopAtEntry": true,
+      "miDebuggerPath": "${env:HOME}/.local/share/renesas/e2_studio/toolchains/gcc-14.2.0.202511-GNURX-ELF/gcc_14.2.0.202511_rx_elf/bin/rx-elf-gdb",
+      "preLaunchTask": "Build",
+      "customLaunchSetupCommands": [
+        {
+          "text": "cd ${workspaceFolder}/demo"
+        },
+        {
+          "text": "file build/rsk_rx65n_demo.elf"
+        },
+        {
+          "text": "source tests/sim_setup.gdb"
+        }
+      ],
+      "launchCompleteCommand": "exec-run"
+    },
+    {
+      "name": "RX65N RTOS: E2 Lite",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/rtos/build/rsk_rx65n_rtos.elf",
+      "cwd": "${workspaceFolder}/rtos",
+      "MIMode": "gdb",
+      "targetArchitecture": "arm",
+      "stopAtEntry": true,
+      "miDebuggerPath": "${env:HOME}/.local/share/renesas/e2_studio/toolchains/gcc-14.2.0.202511-GNURX-ELF/gcc_14.2.0.202511_rx_elf/bin/rx-elf-gdb",
+      "preLaunchTask": "RTOS: Build",
+      "debugServerPath": "${workspaceFolder}/rtos/scripts/gdbserver.sh",
+      "serverStarted": "GDB: 61234",
+      "filterStdout": true,
+      "serverLaunchTimeout": 40000,
+      "customLaunchSetupCommands": [
+        {
+          "text": "file ${workspaceFolder}/rtos/build/rsk_rx65n_rtos.elf"
+        },
+        {
+          "text": "-gdb-set mi-async on"
+        },
+        {
+          "text": "-gdb-set non-stop on"
+        },
+        {
+          "text": "source ${workspaceFolder}/rtos/scripts/e2lite_launch.gdb"
+        }
+      ],
+      "launchCompleteCommand": "exec-continue"
+    },
+    {
+      "name": "RX65N TEMPLATE: E2 Lite",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/template/build/app.elf",
+      "cwd": "${workspaceFolder}/template",
+      "MIMode": "gdb",
+      "targetArchitecture": "arm",
+      "stopAtEntry": true,
+      "miDebuggerPath": "${env:HOME}/.local/share/renesas/e2_studio/toolchains/gcc-14.2.0.202511-GNURX-ELF/gcc_14.2.0.202511_rx_elf/bin/rx-elf-gdb",
+      "preLaunchTask": "TEMPLATE: Build",
+      "debugServerPath": "${workspaceFolder}/template/scripts/gdbserver.sh",
+      "serverStarted": "GDB: 61234",
+      "filterStdout": true,
+      "serverLaunchTimeout": 40000,
+      "customLaunchSetupCommands": [
+        {
+          "text": "file ${workspaceFolder}/template/build/app.elf"
+        },
+        {
+          "text": "-gdb-set mi-async on"
+        },
+        {
+          "text": "-gdb-set non-stop on"
+        },
+        {
+          "text": "source ${workspaceFolder}/template/scripts/e2lite_launch.gdb"
+        }
+      ],
+      "launchCompleteCommand": "exec-continue"
+    },
+    {
+      "name": "RX65N USB: E2 Lite",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/usb/cdc_echo/build/cdc_echo.elf",
+      "cwd": "${workspaceFolder}/usb/cdc_echo",
+      "MIMode": "gdb",
+      "targetArchitecture": "arm",
+      "stopAtEntry": true,
+      "miDebuggerPath": "${env:HOME}/.local/share/renesas/e2_studio/toolchains/gcc-14.2.0.202511-GNURX-ELF/gcc_14.2.0.202511_rx_elf/bin/rx-elf-gdb",
+      "preLaunchTask": "USB: Build",
+      "debugServerPath": "${workspaceFolder}/usb/cdc_echo/scripts/gdbserver.sh",
+      "serverStarted": "GDB: 61234",
+      "filterStdout": true,
+      "serverLaunchTimeout": 40000,
+      "customLaunchSetupCommands": [
+        {
+          "text": "file ${workspaceFolder}/usb/cdc_echo/build/cdc_echo.elf"
+        },
+        {
+          "text": "-gdb-set mi-async on"
+        },
+        {
+          "text": "-gdb-set non-stop on"
+        },
+        {
+          "text": "source ${workspaceFolder}/usb/cdc_echo/scripts/e2lite_launch.gdb"
+        }
+      ],
+      "launchCompleteCommand": "exec-continue"
+    },
+    {
+      "name": "RX65N USB LED: E2 Lite",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/usb/cdc_led/build/cdc_led.elf",
+      "cwd": "${workspaceFolder}/usb/cdc_led",
+      "MIMode": "gdb",
+      "targetArchitecture": "arm",
+      "stopAtEntry": true,
+      "miDebuggerPath": "${env:HOME}/.local/share/renesas/e2_studio/toolchains/gcc-14.2.0.202511-GNURX-ELF/gcc_14.2.0.202511_rx_elf/bin/rx-elf-gdb",
+      "preLaunchTask": "USB LED: Build",
+      "debugServerPath": "${workspaceFolder}/usb/cdc_led/scripts/gdbserver.sh",
+      "serverStarted": "GDB: 61234",
+      "filterStdout": true,
+      "serverLaunchTimeout": 40000,
+      "customLaunchSetupCommands": [
+        {
+          "text": "file ${workspaceFolder}/usb/cdc_led/build/cdc_led.elf"
+        },
+        {
+          "text": "-gdb-set mi-async on"
+        },
+        {
+          "text": "-gdb-set non-stop on"
+        },
+        {
+          "text": "source ${workspaceFolder}/usb/cdc_led/scripts/e2lite_launch.gdb"
+        }
+      ],
+      "launchCompleteCommand": "exec-continue"
+    },
+    {
+      "name": "RX65N USB KEYBOARD: E2 Lite",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/usb/hid_keyboard/build/hid_keyboard.elf",
+      "cwd": "${workspaceFolder}/usb/hid_keyboard",
+      "MIMode": "gdb",
+      "targetArchitecture": "arm",
+      "stopAtEntry": true,
+      "miDebuggerPath": "${env:HOME}/.local/share/renesas/e2_studio/toolchains/gcc-14.2.0.202511-GNURX-ELF/gcc_14.2.0.202511_rx_elf/bin/rx-elf-gdb",
+      "preLaunchTask": "USB KEYBOARD: Build",
+      "debugServerPath": "${workspaceFolder}/usb/hid_keyboard/scripts/gdbserver.sh",
+      "serverStarted": "GDB: 61234",
+      "filterStdout": true,
+      "serverLaunchTimeout": 40000,
+      "customLaunchSetupCommands": [
+        {
+          "text": "file ${workspaceFolder}/usb/hid_keyboard/build/hid_keyboard.elf"
+        },
+        {
+          "text": "-gdb-set mi-async on"
+        },
+        {
+          "text": "-gdb-set non-stop on"
+        },
+        {
+          "text": "source ${workspaceFolder}/usb/hid_keyboard/scripts/e2lite_launch.gdb"
+        }
+      ],
+      "launchCompleteCommand": "exec-continue"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+# 中間生成ファイル、実行ファイル
+build/
+__pycache__/
+*.o
+*.d
+*.elf
+*.mot
+*.map
+*.pyc
+
+# e2 studioから展開するGDBサーバー (各プロジェクトのmake debuggerで作る)
+tools/
+
+# PCごとの設定
+local.mk

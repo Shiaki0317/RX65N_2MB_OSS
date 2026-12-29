@@ -1,0 +1,210 @@
+#!/usr/bin/env python3
+"""usage: hw.py flash|run|test GDB ELF
+
+flash: 書き込むだけ / run: 書き込み、Ctrl+Cまで動かし続ける / test: 書き込み後、実機の動作とPCとのUSB通信 (文字は入力しない)を検証する
+
+デバッガを切断すると、E2 Liteがつながっている間マイコンは停止したままになる。
+"""
+import re
+import signal
+import sys
+import time
+
+import usbhost
+from e2lite import Board, Error
+
+failed = 0
+
+
+def check(name, ok, detail):
+    global failed
+    failed += not ok
+    print(f"{'OK' if ok else 'NG'}: {name}: {detail}")
+
+
+def equal(b, name, expr, want):
+    got = b.value(expr)
+    check(name, got == want, f"{got:#x}")
+
+
+def test(b):
+    equal(b, "リセット後のPC", "(unsigned int)$pc", b.value("(unsigned int)&reset_handler"))
+
+    b.cmd("tbreak app_init")
+    b.run()
+    stop = b.wait_stop()
+    check("基板の初期化を終えてapp_initに到達", 'func="app_init"' in stop, "app_init")
+    equal(b, ".dataの転送", "g_boot_magic", 0x52583635)
+    equal(b, "SCKCR", "*(unsigned int *)0x80020", 0x21C21222)
+    equal(b, "SCKCR3 (PLL選択)", "*(unsigned short *)0x80026", 0x0400)
+    equal(b, "ROMWT", "*(unsigned char *)0x8101C", 2)
+
+    # 割り込みスタックを目印で埋め、使った量を後で調べる (この時点では使われていない)
+    b.cmd(f"-data-write-memory-bytes {istack_bottom(b):#x} a5a5a5a5 {ISTACK_SIZE}")
+    test_usb(b)
+    test_rtos(b)
+
+
+ISTACK_SIZE = 0x400     # linker/r5f565ne.ldと同じ値
+
+
+def istack_bottom(b):
+    return b.value("(unsigned int)&_istack_top") - ISTACK_SIZE
+
+
+def check_stack(b, name, start, size):
+    """目印 (0xA5) が残っている量から、使った最大量を求める"""
+    out = b.cmd(f"-data-read-memory-bytes {start:#x} {size}")
+    raw = bytes.fromhex(re.search(r'contents="(\w+)"', out).group(1))
+    free = len(raw) - len(raw.lstrip(b"\xa5"))
+    check(f"スタックの余裕 ({name})", free >= size // 5, f"{size}バイト中、最大{size - free}バイト使用")
+
+
+def test_usb(b):
+    """USBの検証中は止めない。止めるとPCが応答なしと判断する"""
+    log_dev = usbhost.find(usbhost.LOG_VID, usbhost.LOG_PID)
+    log_node = log_dev and usbhost.tty_of(log_dev)
+    if not log_node:
+        raise Error("G1CUSB0 (045b:8111) のシリアルポートが見つかりません")
+    with usbhost.Port(log_node) as log:
+        log.read(0.2)
+        b.run()
+        dev = usbhost.wait(usbhost.find, 10)
+        if not dev:
+            text = log.read(0.5)
+            b.halt()
+            syscfg, sts = b.value("*(unsigned short *)0xA0000"), b.value("*(unsigned short *)0xA0040")
+            print(f"参考: 記録={text!r} SYSCFG={syscfg:#06x} INTSTS0={sts:#06x} "
+                  f"VBUS={'あり' if sts & 0x80 else 'なし'} プルアップ={'あり' if syscfg & 0x10 else 'なし'}")
+            raise Error("PCがUSB機器 (cafe:4002) を認識しません。USB0_2のケーブルとジャンパ (J7=2-3, J16=1-2) を確認してください")
+        kbd = usbhost.wait(lambda: usbhost.keyboard_of(dev), 10)
+        d = usbhost.info(dev)
+        check("PCがUSB機器を認識", d["product"] == "RX65N Keyboard" and d["speed"] == "12",
+              f"{d['manufacturer']} / {d['product']} / {d['serial']}, {d['speed']}Mbps")
+        check("PCがキーボードとして登録", kbd is not None, kbd)
+        text = log.read(1)
+        check("動作の記録 (G1CUSB0)", text == b"RX65N USB keyboard\r\nUSB: mounted\r\n", repr(text))
+        test_keys(b, log)
+        check("検証中の切断なし", usbhost.info(dev)["devnum"] == d["devnum"], f"機器番号{d['devnum']}")
+        test_unplug(b, log)
+        press(b, False)
+
+
+DOWN, UP = b"KEY: down\r\n", b"KEY: up\r\n"
+
+
+def poke(b, *writes):
+    """一瞬だけ止めて書き込む"""
+    b.halt()
+    for addr, value in writes:
+        b.cmd(f"set var *(unsigned char *){addr:#x} = {value}")
+    b.run()
+
+
+def press(b, down):
+    """SW1の端子 (P03) をマイコン自身がLowにして、押した状態を作る。スイッチを押すのと同じ電圧になる"""
+    poke(b, (0x8C020, 0), (0x8C000, 0x08 if down else 0))      # PORT0.PODR, PORT0.PDR
+
+
+def test_keys(b, log):
+    """0x01 (エラーを表すコード) はPCが無視するので、開いているウィンドウに文字は入力されない"""
+    b.halt()
+    b.cmd("set var g_key_sw1 = 1")
+    if b.value("g_key_sw1") != 1:
+        raise Error("検証用のコードに差し替えられません")
+    b.run()
+
+    press(b, True)
+    text = log.read(1)
+    check("SW1を1秒押す", text == DOWN, f"PCが受け取った内容={text!r}")
+    press(b, False)
+    text = log.read(0.5)
+    check("SW1を離す", text == UP, f"PCが受け取った内容={text!r}")
+
+    for _ in range(20):
+        press(b, True)
+        time.sleep(0.06)
+        press(b, False)
+        time.sleep(0.06)
+    text = log.read(0.5)
+    check("SW1を20回押す", text == (DOWN + UP) * 20, f"押した{text.count(DOWN)}回、離した{text.count(UP)}回、順序{'正常' if text == (DOWN + UP) * 20 else '異常'}")
+
+
+def test_unplug(b, log):
+    """P16をVBUS検出から一時的に切り離し、ケーブルを抜いたときと同じVBUSの消失を、SW1を押したまま起こす"""
+    press(b, True)
+    log.read(0.5)
+    poke(b, (0x8C061, 0))               # PORT1.PMR
+    gone = usbhost.wait(lambda: not usbhost.find(), 5)
+    text = log.read(0.5)
+    check("押したままVBUS消失", gone and text == b"USB: unmounted\r\n", f"PCから{'消えた' if gone else '消えない'}、記録={text!r}")
+    poke(b, (0x8C061, 0x40))
+    dev = usbhost.wait(usbhost.find, 10)
+    kbd = dev and usbhost.wait(lambda: usbhost.keyboard_of(dev), 10)
+    text = log.read(1)
+    check("押したまま再接続", kbd and text == b"USB: mounted\r\n" + DOWN, f"記録={text!r}")
+    press(b, False)
+    text = log.read(0.5)
+    check("再接続後に離す", text == UP, f"PCが受け取った内容={text!r}")
+
+
+def test_rtos(b):
+    b.halt()
+    # CMT0割り込みで進むRTOSのティックを、PCの実時間と比べる
+    ms0 = b.value("xTickCount")
+    t0 = time.monotonic()
+    b.run()
+    time.sleep(5)
+    b.halt()
+    wall = (time.monotonic() - t0) * 1000
+    ms = b.value("xTickCount") - ms0
+    check("RTOSの1msティック", abs(ms - wall) < 0.05 * wall, f"実時間{wall:.0f}msに対して{ms}ms")
+    equal(b, "異常検出 (アサート、スタックあふれ)", "(unsigned int)g_fault_what", 0)
+
+    check_stack(b, "割り込み", istack_bottom(b), ISTACK_SIZE)
+    for task in ("usb_task", "switch_task"):
+        check_stack(b, task, b.value(f"(unsigned int)&{task}_stack"), b.value(f"sizeof({task}_stack)"))
+
+    # ここから下はアプリの内容で変わるため、合否には使わず表示だけする
+    print(f"参考: タスク数 (IDLEを含む) = {b.value('uxCurrentNumberOfTasks')}")
+    seen = []
+    for _ in range(8):
+        b.run()
+        time.sleep(0.2)
+        b.halt()
+        p7, pg = b.value("*(unsigned char *)0x8C047"), b.value("*(unsigned char *)0x8C050")
+        lit = (~p7 >> 3 & 1, ~pg >> 7 & 1, ~pg >> 6 & 1, ~pg >> 5 & 1)
+        seen.append("".join("*" if x else "-" for x in lit))
+    print("参考: LED0-3の端子 (約0.2秒ごと、*が点灯) =", " ".join(seen))
+
+
+def main():
+    mode, gdb, elf = sys.argv[1:]
+    with Board(gdb, elf) as b:
+        print(b.flash().strip().splitlines()[-1])
+        if mode == "test":
+            test(b)
+        elif mode == "run":
+            signal.signal(signal.SIGTERM, signal.default_int_handler)
+            b.run()
+            print("実行中です。Ctrl+Cで終了します (終了するとマイコンは停止します)", flush=True)
+            try:
+                while b.gdb.poll() is None and b.server.poll() is None:
+                    time.sleep(0.5)
+                raise Error("デバッガとの接続が切れました")
+            except KeyboardInterrupt:
+                # 後始末を中断するとE2 Liteのロックが残るため、以降の信号は無視する
+                signal.signal(signal.SIGINT, signal.SIG_IGN)
+                signal.signal(signal.SIGTERM, signal.SIG_IGN)
+                print()
+    if failed:
+        sys.exit(f"NG: {failed}項目が不合格")
+    print({"test": "OK: 実機検証はすべて合格", "run": "終了しました"}.get(mode, "OK: 書き込み完了"))
+    print("マイコンは停止しています。動かすには make run を使うか、E2 Liteの平型ケーブルを基板から抜いて電源を入れ直してください")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Error as e:
+        sys.exit(f"NG: {e}")

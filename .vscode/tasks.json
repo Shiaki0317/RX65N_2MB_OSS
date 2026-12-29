@@ -1,0 +1,93 @@
+{
+    "version": "2.0.0",
+    "options": { "cwd": "${workspaceFolder}/demo" },
+    "tasks": [
+        {
+            "label": "Build",
+            "type": "shell",
+            "command": "make -j",
+            "group": { "kind": "build", "isDefault": true },
+            "problemMatcher": { "base": "$gcc", "fileLocation": ["relative", "${workspaceFolder}/demo"] }
+        },
+        { "label": "Clean", "type": "shell", "command": "make clean", "problemMatcher": [] },
+        {
+            "label": "Test (simulator)",
+            "type": "shell",
+            "command": "make test-sim",
+            "group": { "kind": "test", "isDefault": true },
+            "problemMatcher": []
+        },
+        { "label": "Run (E2 Lite)", "type": "shell", "command": "make run", "problemMatcher": [] },
+        { "label": "Flash (E2 Lite)", "type": "shell", "command": "make flash", "problemMatcher": [] },
+        { "label": "Test (hardware)", "type": "shell", "command": "make test-hw", "problemMatcher": [] },
+        {
+            "label": "RTOS: Build",
+            "type": "shell",
+            "command": "make -j",
+            "options": { "cwd": "${workspaceFolder}/rtos" },
+            "group": "build",
+            "problemMatcher": { "base": "$gcc", "fileLocation": ["relative", "${workspaceFolder}/rtos"] }
+        },
+        { "label": "RTOS: Clean", "type": "shell", "command": "make clean", "options": { "cwd": "${workspaceFolder}/rtos" }, "problemMatcher": [] },
+        { "label": "RTOS: Test (simulator)", "type": "shell", "command": "make test-sim", "options": { "cwd": "${workspaceFolder}/rtos" }, "problemMatcher": [] },
+        { "label": "RTOS: Run (E2 Lite)", "type": "shell", "command": "make run", "options": { "cwd": "${workspaceFolder}/rtos" }, "problemMatcher": [] },
+        { "label": "RTOS: Flash (E2 Lite)", "type": "shell", "command": "make flash", "options": { "cwd": "${workspaceFolder}/rtos" }, "problemMatcher": [] },
+        { "label": "RTOS: Test (hardware)", "type": "shell", "command": "make test-hw", "options": { "cwd": "${workspaceFolder}/rtos" }, "problemMatcher": [] },
+        {
+            "label": "TEMPLATE: Build",
+            "type": "shell",
+            "command": "make -j",
+            "options": { "cwd": "${workspaceFolder}/template" },
+            "group": "build",
+            "problemMatcher": { "base": "$gcc", "fileLocation": ["relative", "${workspaceFolder}/template"] }
+        },
+        { "label": "TEMPLATE: Clean", "type": "shell", "command": "make clean", "options": { "cwd": "${workspaceFolder}/template" }, "problemMatcher": [] },
+        { "label": "TEMPLATE: Show timeline (simulator)", "type": "shell", "command": "make sim", "options": { "cwd": "${workspaceFolder}/template" }, "problemMatcher": [] },
+        { "label": "TEMPLATE: Test (simulator)", "type": "shell", "command": "make test-sim", "options": { "cwd": "${workspaceFolder}/template" }, "problemMatcher": [] },
+        { "label": "TEMPLATE: Run (E2 Lite)", "type": "shell", "command": "make run", "options": { "cwd": "${workspaceFolder}/template" }, "problemMatcher": [] },
+        { "label": "TEMPLATE: Flash (E2 Lite)", "type": "shell", "command": "make flash", "options": { "cwd": "${workspaceFolder}/template" }, "problemMatcher": [] },
+        { "label": "TEMPLATE: Test (hardware)", "type": "shell", "command": "make test-hw", "options": { "cwd": "${workspaceFolder}/template" }, "problemMatcher": [] },
+        {
+            "label": "USB: Build",
+            "type": "shell",
+            "command": "make -j",
+            "options": { "cwd": "${workspaceFolder}/usb/cdc_echo" },
+            "group": "build",
+            "problemMatcher": { "base": "$gcc", "fileLocation": ["relative", "${workspaceFolder}/usb/cdc_echo"] }
+        },
+        { "label": "USB: Clean", "type": "shell", "command": "make clean", "options": { "cwd": "${workspaceFolder}/usb/cdc_echo" }, "problemMatcher": [] },
+        { "label": "USB: Show timeline (simulator)", "type": "shell", "command": "make sim", "options": { "cwd": "${workspaceFolder}/usb/cdc_echo" }, "problemMatcher": [] },
+        { "label": "USB: Test (simulator)", "type": "shell", "command": "make test-sim", "options": { "cwd": "${workspaceFolder}/usb/cdc_echo" }, "problemMatcher": [] },
+        { "label": "USB: Run (E2 Lite)", "type": "shell", "command": "make run", "options": { "cwd": "${workspaceFolder}/usb/cdc_echo" }, "problemMatcher": [] },
+        { "label": "USB: Flash (E2 Lite)", "type": "shell", "command": "make flash", "options": { "cwd": "${workspaceFolder}/usb/cdc_echo" }, "problemMatcher": [] },
+        { "label": "USB: Test (hardware)", "type": "shell", "command": "make test-hw", "options": { "cwd": "${workspaceFolder}/usb/cdc_echo" }, "problemMatcher": [] },
+        {
+            "label": "USB LED: Build",
+            "type": "shell",
+            "command": "make -j",
+            "options": { "cwd": "${workspaceFolder}/usb/cdc_led" },
+            "group": "build",
+            "problemMatcher": { "base": "$gcc", "fileLocation": ["relative", "${workspaceFolder}/usb/cdc_led"] }
+        },
+        { "label": "USB LED: Clean", "type": "shell", "command": "make clean", "options": { "cwd": "${workspaceFolder}/usb/cdc_led" }, "problemMatcher": [] },
+        { "label": "USB LED: Show timeline (simulator)", "type": "shell", "command": "make sim", "options": { "cwd": "${workspaceFolder}/usb/cdc_led" }, "problemMatcher": [] },
+        { "label": "USB LED: Test (simulator)", "type": "shell", "command": "make test-sim", "options": { "cwd": "${workspaceFolder}/usb/cdc_led" }, "problemMatcher": [] },
+        { "label": "USB LED: Run (E2 Lite)", "type": "shell", "command": "make run", "options": { "cwd": "${workspaceFolder}/usb/cdc_led" }, "problemMatcher": [] },
+        { "label": "USB LED: Flash (E2 Lite)", "type": "shell", "command": "make flash", "options": { "cwd": "${workspaceFolder}/usb/cdc_led" }, "problemMatcher": [] },
+        { "label": "USB LED: Test (hardware)", "type": "shell", "command": "make test-hw", "options": { "cwd": "${workspaceFolder}/usb/cdc_led" }, "problemMatcher": [] },
+        {
+            "label": "USB KEYBOARD: Build",
+            "type": "shell",
+            "command": "make -j",
+            "options": { "cwd": "${workspaceFolder}/usb/hid_keyboard" },
+            "group": "build",
+            "problemMatcher": { "base": "$gcc", "fileLocation": ["relative", "${workspaceFolder}/usb/hid_keyboard"] }
+        },
+        { "label": "USB KEYBOARD: Clean", "type": "shell", "command": "make clean", "options": { "cwd": "${workspaceFolder}/usb/hid_keyboard" }, "problemMatcher": [] },
+        { "label": "USB KEYBOARD: Show timeline (simulator)", "type": "shell", "command": "make sim", "options": { "cwd": "${workspaceFolder}/usb/hid_keyboard" }, "problemMatcher": [] },
+        { "label": "USB KEYBOARD: Test (simulator)", "type": "shell", "command": "make test-sim", "options": { "cwd": "${workspaceFolder}/usb/hid_keyboard" }, "problemMatcher": [] },
+        { "label": "USB KEYBOARD: Run (E2 Lite)", "type": "shell", "command": "make run", "options": { "cwd": "${workspaceFolder}/usb/hid_keyboard" }, "problemMatcher": [] },
+        { "label": "USB KEYBOARD: Flash (E2 Lite)", "type": "shell", "command": "make flash", "options": { "cwd": "${workspaceFolder}/usb/hid_keyboard" }, "problemMatcher": [] },
+        { "label": "USB KEYBOARD: Test (hardware)", "type": "shell", "command": "make test-hw", "options": { "cwd": "${workspaceFolder}/usb/hid_keyboard" }, "problemMatcher": [] }
+    ]
+}

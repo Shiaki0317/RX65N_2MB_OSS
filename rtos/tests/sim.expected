@@ -1,0 +1,30 @@
+magic 52583635
+sckcr 21c21222
+sckcr3 400
+romwt 2
+cmcor 7499
+brr 64
+vec27 1
+vec28 1
+ien27 1
+ien28 1
+leddir 8 e0
+ibit 1
+tick 0
+led 1@1
+led 2@200
+led 4@400
+led 8@600
+led 1@800
+podr 8 c0
+led f@821
+mode 1
+led 0@1020
+led f@1220
+led 0@1320
+led f@1420
+led 0@1520
+period 100
+paused 1
+resumed 1
+fault 0
