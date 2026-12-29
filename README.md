@@ -11,7 +11,7 @@ Renesas Starter Kit+ for RX65N-2MBのプログラムを、LinuxのGCC、Make、V
 ## 内容
 
 | フォルダ | 内容 | 使っているもの |
-|---|---|---|
+| --- | --- | --- |
 | [demo](demo/README.md) | LEDとスイッチのデモ。環境構築の確認に使う | なし (ベアメタル) |
 | [rtos](rtos/README.md) | 同じデモをタスクに分けたもの | FreeRTOS |
 | [template](template/README.md) | 新しいプログラムを作るときのひな形 | FreeRTOS |
@@ -22,7 +22,7 @@ Renesas Starter Kit+ for RX65N-2MBのプログラムを、LinuxのGCC、Make、V
 ## 必要なもの
 
 | 種類 | 内容 |
-|---|---|
+| --- | --- |
 | 基板 | Renesas Starter Kit+ for RX65N-2MB (R5F565NEDDFC) と専用電源 |
 | エミュレータ | E2 Lite |
 | PC | Linux (Ubuntu 26.04、x86_64で確認) |
@@ -82,7 +82,7 @@ LED0〜3が順に点灯します。終了するとマイコンも止まります
 各プロジェクトのフォルダで実行します。
 
 | コマンド | 内容 | 基板 |
-|---|---|---|
+| --- | --- | --- |
 | `make` | ビルド | 不要 |
 | `make test-sim` | シミュレータで検証 | 不要 |
 | `make run` | 書き込んで動かす | 必要 |
@@ -94,7 +94,7 @@ VS Codeでは、`demo`などの中ではなく`RX65N_2MB_OSS`フォルダを開�
 ## 資料
 
 | 知りたいこと | 資料 |
-|---|---|
+| --- | --- |
 | 環境の作り方、接続できないときの対処 | [環境構築手順](demo/doc/01_環境構築手順.md) |
 | 電源投入から動き出すまで、レジスタ設定、リンカスクリプト、ベクタ表 | [起動処理の解説](template/doc/起動処理の解説.md) |
 | FreeRTOSの仕組み | [rtosの解説書](rtos/doc/01_解説書.md) |

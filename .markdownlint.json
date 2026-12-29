@@ -1,0 +1,5 @@
+{
+  "default": true,
+  "MD010": { "ignore_code_languages": ["makefile"] },
+  "MD013": false
+}

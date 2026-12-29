@@ -6,7 +6,7 @@ RSK+ RX65N-2MBを、PCから仮想シリアルポート (CDC) として見える
 ## 動作
 
 | 見る所 | 正常な動作 |
-|---|---|
+| --- | --- |
 | LED0 (緑) | 500msごとに点灯と消灯を繰り返す (プログラムが動いている) |
 | LED1 (橙) | PCに認識されている間、点灯する |
 | G1CUSB0のシリアル (115200bps) | `RX65N USB CDC echo`、`USB: mounted`、抜くと`USB: unmounted` |
@@ -20,7 +20,7 @@ RSK+ RX65N-2MBを、PCから仮想シリアルポート (CDC) として見える
 ## コマンド
 
 | 操作 | コマンド | 基板 |
-|---|---|---|
+| --- | --- | --- |
 | ビルド | `make` | 不要 |
 | 起動と点滅の検証 (USB回路は再現されない) | `make test-sim` | 不要 |
 | PCとのUSB通信まで含めた検証 | `make test-hw` | 必要 |
@@ -40,7 +40,7 @@ wait
 ## templateから変えた所
 
 | ファイル | 内容 |
-|---|---|
+| --- | --- |
 | `third_party/tinyusb/` | TinyUSBのgitリポジトリ (変更なし) |
 | `include/tusb_config.h` | TinyUSBの設定。FreeRTOS上で動かす |
 | `src/usb_port.c`、`include/usb_port.h` | USBのクロック、端子、割り込み |

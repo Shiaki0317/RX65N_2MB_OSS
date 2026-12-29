@@ -5,7 +5,7 @@
 ## 命令
 
 | PCから送る文字 | 動作 | PCへの返事 |
-|---|---|---|
+| --- | --- | --- |
 | `1` | LED2 (赤) が点灯 | `LED2 on` |
 | `0` | LED2が消灯 | `LED2 off` |
 | 改行 | 何もしない | なし |
@@ -35,7 +35,7 @@ USBの設定を変えていないため、PCに見える名前は`RX65N_CDC_Echo
 ## cdc_echoから変えた所
 
 | ファイル | 内容 |
-|---|---|
+| --- | --- |
 | `src/app.c` | `echo`をなくし、`run_command` (1文字の命令を実行) と`handle_commands` (届いた文字を順に処理) を追加 |
 | `include/app_config.h` | `CONTROL_LED` (操作するLED) を追加、起動メッセージを変更 |
 | `Makefile` | `TARGET` |

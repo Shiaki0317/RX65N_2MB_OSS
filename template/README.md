@@ -30,7 +30,7 @@ VS Codeで使う場合は、`.vscode/tasks.json`の「TEMPLATE:」の項目と�
 ## コマンド
 
 | 操作 | コマンド | 基板 |
-|---|---|---|
+| --- | --- | --- |
 | ビルド | `make` | 不要 |
 | 動きを時系列で見る | `make sim` | 不要 |
 | 動きが期待値と同じか調べる | `make test-sim` | 不要 |
@@ -47,7 +47,7 @@ VS Codeで使う場合は、`.vscode/tasks.json`の「TEMPLATE:」の項目と�
 ## どこに何を書くか
 
 | ファイル | 内容 | 変更 |
-|---|---|---|
+| --- | --- | --- |
 | `include/app_config.h` | 点滅の間隔、通信速度などの設定値 | **する** |
 | `src/app.c` | 自分の処理 (タスク、スイッチの働き) | **する** |
 | `tests/scenario.gdb` | `make sim`でスイッチを押す時刻 | 必要に応じて |
@@ -61,7 +61,7 @@ VS Codeで使う場合は、`.vscode/tasks.json`の「TEMPLATE:」の項目と�
 ## タスクの構成
 
 | タスク | 優先度 | すること |
-|---|---|---|
+| --- | --- | --- |
 | `switch_task` | 3 | 5msごとにスイッチを読み、押した／離したときに`on_switch`を呼ぶ |
 | `blink_task` | 2 | LEDを点滅させる |
 | `log_task` | 1 | `app_log`で預かった文字列をシリアルへ送る |

@@ -16,7 +16,7 @@ GCCはe2 studioと一緒に入ったGNURX 14.2.0.202511を使う。別の場所�
 ## 使い方 (VS Codeでは`demo`の親フォルダーを開く)
 
 | 操作 | コマンド | VS Code |
-|---|---|---|
+| --- | --- | --- |
 | ビルド | `make` | Ctrl+Shift+B |
 | シミュレータ検証 | `make test-sim` | タスク Test (simulator) |
 | 書き込んで動かす | `make run` (Ctrl+Cで終了) | タスク Run (E2 Lite) |
