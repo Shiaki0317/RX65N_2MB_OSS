@@ -87,10 +87,14 @@ def test_usb(b):
         test_keys(b, log)
         check("検証中の切断なし", usbhost.info(dev)["devnum"] == d["devnum"], f"機器番号{d['devnum']}")
         test_unplug(b, log)
-        press(b, False)
+        test_reconnect(b, log)
+        press(b, 0)
 
 
-DOWN, UP = b"KEY: down\r\n", b"KEY: up\r\n"
+DOWN, UP = b"KEY: SW1\r\n", b"KEY: up\r\n"
+ENTER = b"KEY: SW3\r\n"
+BACKSPACE = b"KEY: SW2\r\n"
+SW1, SW2, SW3 = 0x08, 0x20, 0x80        # P03, P05, P07
 
 
 def poke(b, *writes):
@@ -101,30 +105,57 @@ def poke(b, *writes):
     b.run()
 
 
-def press(b, down):
-    """SW1の端子 (P03) をマイコン自身がLowにして、押した状態を作る。スイッチを押すのと同じ電圧になる"""
-    poke(b, (0x8C020, 0), (0x8C000, 0x08 if down else 0))      # PORT0.PODR, PORT0.PDR
+def press(b, pins):
+    """スイッチの端子をマイコン自身がLowにして、押した状態を作る。スイッチを押すのと同じ電圧になる"""
+    poke(b, (0x8C020, 0), (0x8C000, int(pins)))         # PORT0.PODR, PORT0.PDR
 
 
 def test_keys(b, log):
     """0x01 (エラーを表すコード) はPCが無視するので、開いているウィンドウに文字は入力されない"""
     b.halt()
-    b.cmd("set var g_key_sw1 = 1")
-    if b.value("g_key_sw1") != 1:
+    codes = [b.value(f"g_keys[{i}]") for i in range(3)]
+    b.cmd("set var g_keys = {1, 1, 1}")
+    if [b.value(f"g_keys[{i}]") for i in range(3)] != [1, 1, 1]:
         raise Error("検証用のコードに差し替えられません")
     b.run()
+    check("本来のキーの番号 (a、BackSpace、Enter)", codes == [0x04, 0x2A, 0x28], " ".join(f"{c:#04x}" for c in codes))
 
-    press(b, True)
+    press(b, SW1)
     text = log.read(1)
     check("SW1を1秒押す", text == DOWN, f"PCが受け取った内容={text!r}")
-    press(b, False)
+    press(b, 0)
     text = log.read(0.5)
     check("SW1を離す", text == UP, f"PCが受け取った内容={text!r}")
 
-    for _ in range(20):
-        press(b, True)
+    for name, pin, down in (("SW2", SW2, BACKSPACE), ("SW3", SW3, ENTER)):
+        press(b, pin)
+        text = log.read(0.5)
+        press(b, 0)
+        text += log.read(0.5)
+        check(f"{name}を押して離す", text == down + UP, f"PCが受け取った内容={text!r}")
+
+    for pins in (SW1, SW1 | SW3, SW3, 0):
+        press(b, pins)
         time.sleep(0.06)
-        press(b, False)
+    text = log.read(0.5)
+    check("SW1とSW3を重ねて押す", text == DOWN + b"KEY: SW1+SW3\r\n" + ENTER + UP, f"PCが受け取った内容={text!r}")
+
+    press(b, SW1 | SW2 | SW3)
+    text = log.read(0.3)
+    press(b, 0)
+    text += log.read(0.3)
+    check("3つ同時に押す", text == b"KEY: SW1+SW2+SW3\r\n" + UP, f"PCが受け取った内容={text!r}")
+
+    press(b, SW2)
+    text = log.read(2.5)
+    press(b, 0)
+    text += log.read(0.3)
+    check("2.5秒押し続けても再接続しない", text == BACKSPACE + UP, f"記録={text!r}")
+
+    for _ in range(20):
+        press(b, SW1)
+        time.sleep(0.06)
+        press(b, 0)
         time.sleep(0.06)
     text = log.read(0.5)
     check("SW1を20回押す", text == (DOWN + UP) * 20, f"押した{text.count(DOWN)}回、離した{text.count(UP)}回、順序{'正常' if text == (DOWN + UP) * 20 else '異常'}")
@@ -132,20 +163,59 @@ def test_keys(b, log):
 
 def test_unplug(b, log):
     """P16をVBUS検出から一時的に切り離し、ケーブルを抜いたときと同じVBUSの消失を、SW1を押したまま起こす"""
-    press(b, True)
+    press(b, SW1)
     log.read(0.5)
     poke(b, (0x8C061, 0))               # PORT1.PMR
     gone = usbhost.wait(lambda: not usbhost.find(), 5)
     text = log.read(0.5)
     check("押したままVBUS消失", gone and text == b"USB: unmounted\r\n", f"PCから{'消えた' if gone else '消えない'}、記録={text!r}")
+    text = log.read(2.5)
+    check("ケーブルなしで押し続けても再接続しない", text == b"", f"記録={text!r}")
     poke(b, (0x8C061, 0x40))
     dev = usbhost.wait(usbhost.find, 10)
     kbd = dev and usbhost.wait(lambda: usbhost.keyboard_of(dev), 10)
     text = log.read(1)
     check("押したまま再接続", kbd and text == b"USB: mounted\r\n" + DOWN, f"記録={text!r}")
-    press(b, False)
+    press(b, 0)
     text = log.read(0.5)
     check("再接続後に離す", text == UP, f"PCが受け取った内容={text!r}")
+
+
+def test_reconnect(b, log):
+    """USBの故障をデバッガで作り、自動でつなぎ直すことを確かめる"""
+    faults = (
+        # SYSCFG.DPRPU (プルアップ)。PCに認識されていない間は、スイッチが押されるまで何もしない
+        ("PCから見えない", "*(unsigned short *)0xA0000 &= ~0x10", True),
+        # TU_EDPT_STATE_BUSY | CLAIMED。送信中のまま終わらない
+        ("PCが受け取りに来ない", "_usbd_dev.ep_status[1][1] |= 5", False),
+    )
+    for name, fault, tap in faults:
+        num = usbhost.info(usbhost.find())["devnum"]
+        b.halt()
+        b.cmd(f"set var {fault}")
+        b.run()
+        text = b""
+        if tap:
+            text = log.read(2.5)
+            check(f"{name}: スイッチを押すまで何もしない", b"reconnect" not in text, f"記録={text!r}")
+        t0 = time.monotonic()
+        if tap:
+            press(b, SW1)
+            time.sleep(0.06)
+            press(b, 0)
+        while b"USB: mounted" not in text and time.monotonic() - t0 < 8:
+            text += log.read(0.1)
+        dt = time.monotonic() - t0
+        text += log.read(0.5)
+        dev = usbhost.find()
+        kbd = dev and usbhost.wait(lambda: usbhost.keyboard_of(dev), 5)
+        check(f"{name}: PCが再び認識", kbd and usbhost.info(dev)["devnum"] != num and text.count(b"reconnect") == 1
+              and text.endswith(b"USB: mounted\r\n"), f"{dt:.1f}秒、記録={text!r}")
+        press(b, SW1)
+        text = log.read(0.3)
+        press(b, 0)
+        text += log.read(0.3)
+        check(f"{name}: 再接続後のSW1", text == DOWN + UP, f"PCが受け取った内容={text!r}")
 
 
 def test_rtos(b):

@@ -44,12 +44,15 @@ static void usb_task(void *arg)
     }
 }
 
+static const char *volatile s_sending;      /* 送信中の情報の名前 (動作記録用) */
+
 /* PCがキーの情報を受け取った */
 void tud_hid_report_complete_cb(uint8_t instance, const uint8_t *report, uint16_t len)
 {
     (void)instance;
+    (void)report;
     (void)len;
-    app_log(((const hid_keyboard_report_t *)report)->keycode[0] ? "KEY: down\r\n" : "KEY: up\r\n");
+    app_log(s_sending);
 }
 
 /* PCから今の状態を直接聞かれたとき。0を返すと「対応していない」と答える */
@@ -89,30 +92,80 @@ void tud_umount_cb(void)
     app_log("USB: unmounted\r\n");
 }
 
-/* ---- スイッチ ---- */
+/* ---- キー ---- */
 
-volatile uint8_t g_key_sw1 = KEY_SW1;   /* make test-hwは、文字が入力されないコードに差し替えて検証する */
+/* 動作記録用の名前。押しているスイッチの組み合わせ (SWx_MASKの和) の順に並べる */
+static const char *const s_key_names[] = {
+    "KEY: up\r\n",  "KEY: SW1\r\n",     "KEY: SW2\r\n",     "KEY: SW1+SW2\r\n",
+    "KEY: SW3\r\n", "KEY: SW1+SW3\r\n", "KEY: SW2+SW3\r\n", "KEY: SW1+SW2+SW3\r\n",
+};
 
-/* 「押している／離している」をPCに伝える。送れなければfalse */
-static bool send_key(bool down)
+volatile uint8_t g_keys[] = { KEY_SW1, KEY_SW2, KEY_SW3 };  /* make test-hwは文字が入力されないコードに替える */
+
+/* 押しているスイッチのキーをPCに送る。前の情報をPCが受け取っていなければfalse */
+static bool send_keys(uint8_t held)
 {
-    uint8_t keys[6] = { down ? g_key_sw1 : 0 };
+    uint8_t code[6] = { 0 };
 
-    return tud_hid_ready() && tud_hid_keyboard_report(0, 0, keys);
+    if (!tud_hid_ready()) {
+        return false;
+    }
+    for (unsigned i = 0; i < sizeof(g_keys); i++) {
+        code[i] = (held & (1u << i)) ? g_keys[i] : 0;
+    }
+    s_sending = s_key_names[held];
+    return tud_hid_keyboard_report(0, 0, code);
 }
+
+/* キーを送れない状態が続いたら、USBを切り離してつなぎ直す。5msごとに呼ぶ。切り離している間はfalse */
+static bool usb_watch(uint8_t held)
+{
+    static uint32_t off_ms, blocked_ms;
+    static bool wanted;                         /* PCに認識されていない間にスイッチが押された */
+    bool blocked;
+
+    if (off_ms > 0) {
+        off_ms -= SWITCH_POLL_MS;
+        if (off_ms == 0) {
+            usb_port_attach();
+        }
+        return false;
+    }
+
+    if (tud_mounted()) {
+        wanted = false;
+        /* 送った情報をPCが受け取りに来ない。PCがスリープ中なら正常なので数えない */
+        blocked = !tud_suspended() && !tud_hid_ready();
+    } else {
+        wanted = usb_port_powered() && (wanted || held != 0);
+        blocked = wanted;
+    }
+
+    blocked_ms = blocked ? blocked_ms + SWITCH_POLL_MS : 0;
+    if (blocked_ms < RECONNECT_TIMEOUT_MS) {
+        return true;
+    }
+    app_log("USB: reconnect\r\n");
+    blocked_ms = 0;
+    wanted = false;
+    off_ms = RECONNECT_OFF_MS;
+    usb_port_detach();
+    return false;
+}
+
+/* ---- スイッチ ---- */
 
 TASK_MEMORY(switch_task, 256);
 
 static void switch_task(void *arg)
 {
     TickType_t last = xTaskGetTickCount();
-    bool stable = false, previous = false;
-    bool sent = false;              /* PCに最後に伝えた状態 */
+    uint8_t stable = 0, previous = 0, sent = 0; /* sent: PCに最後に伝えた状態 */
     uint32_t same_ms = 0;
 
     (void)arg;
     for (;;) {
-        bool now = (board_sw_read() & SW1_MASK) != 0;
+        uint8_t now = board_sw_read();
 
         same_ms = (now == previous) ? same_ms + SWITCH_POLL_MS : 0;
         previous = now;
@@ -120,11 +173,10 @@ static void switch_task(void *arg)
             stable = now;
         }
 
-        /* 送れるまで毎回試すので、「離した」が伝わらずに文字が入力され続けることはない */
-        if (!tud_mounted()) {
-            sent = false;           /* 抜かれると、PCはキーが離されたとみなす */
-        } else if (stable != sent && send_key(stable)) {
-            sent = stable;
+        if (!usb_watch(stable) || !tud_mounted()) {
+            sent = 0;                           /* 切断されると、PCはキーが離されたとみなす */
+        } else if (stable != sent && send_keys(stable)) {
+            sent = stable;                      /* 送れるまで毎回試すので、「離した」が伝わらないことはない */
         }
         xTaskDelayUntil(&last, pdMS_TO_TICKS(SWITCH_POLL_MS));
     }

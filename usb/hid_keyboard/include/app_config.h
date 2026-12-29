@@ -7,8 +7,14 @@
 #define USB_LED             LED1        /* 点灯: PCに認識されている */
 #define BLINK_INTERVAL_MS   500         /* 点灯と消灯を切り替える間隔 */
 
-/* キーボード */
-#define KEY_SW1             HID_KEY_A   /* SW1で入力するキー。名前はTinyUSBのsrc/class/hid/hid.hにある */
+/* キーボード。キーの名前はTinyUSBのsrc/class/hid/hid.hにある */
+#define KEY_SW1             HID_KEY_A           /* SW1: a */
+#define KEY_SW2             HID_KEY_BACKSPACE   /* SW2: 1文字消す */
+#define KEY_SW3             HID_KEY_ENTER       /* SW3: 改行 */
+
+/* 自動再接続 (どちらもSWITCH_POLL_MSの倍数にする) */
+#define RECONNECT_TIMEOUT_MS 2000       /* キーを送れない状態がこの時間続いたら、つなぎ直す */
+#define RECONNECT_OFF_MS    500         /* 切り離しておく時間。短すぎるとPCが気付かない */
 
 /* スイッチ */
 #define SWITCH_POLL_MS      5           /* 読み取る間隔 */

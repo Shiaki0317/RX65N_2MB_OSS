@@ -1,5 +1,6 @@
 /* RX65NのUSB0とTinyUSBをつなぐ部分 (クロック、端子、割り込み) */
 #include "FreeRTOS.h"
+#include "task.h"
 #include "iodefine.h"
 #include "tusb.h"
 #include "device/dcd.h"
@@ -36,4 +37,29 @@ void __attribute__((interrupt)) usb0_usbi0_isr(void)
     if (USB0.INTSTS0.BIT.VBSTS == 0 && tud_connected()) {
         dcd_event_bus_signal(0, DCD_EVENT_UNPLUGGED, true);
     }
+}
+
+bool usb_port_powered(void)
+{
+    return USB0.INTSTS0.BIT.VBSTS != 0;
+}
+
+/* SYSCFGは割り込みの中でも書き換えられるため、操作の間は割り込みを止める */
+void usb_port_detach(void)
+{
+    taskENTER_CRITICAL();
+    (void)tud_disconnect();
+    taskEXIT_CRITICAL();
+    if (tud_connected()) {              /* 自分で切り離したことは通知されないため、ここで補う */
+        dcd_event_bus_signal(0, DCD_EVENT_UNPLUGGED, false);
+    }
+}
+
+void usb_port_attach(void)
+{
+    taskENTER_CRITICAL();
+    if (usb_port_powered()) {           /* 電源がなければ、来たときにTinyUSBがつなぐ */
+        (void)tud_connect();
+    }
+    taskEXIT_CRITICAL();
 }
