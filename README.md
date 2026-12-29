@@ -1,0 +1,111 @@
+# RX65N-2MB 開発環境とサンプル (GCC / Make / VS Code)
+
+Renesas Starter Kit+ for RX65N-2MBのプログラムを、LinuxのGCC、Make、VS Codeで開発するためのサンプル集です。LEDの点滅から始めて、FreeRTOS、USB機器まで順に学べます。
+
+- ビルド、書き込み、デバッグをコマンドラインかVS Codeで行える (e² studioのIDEは起動しない)
+- 基板がなくても、GDB内蔵のシミュレータで動きを確かめられる
+- 起動処理、FreeRTOS、USBの仕組みを説明した日本語の資料がある
+
+個人の学習用に作成したもので、ルネサス エレクトロニクスの公式の成果物ではありません。
+
+## 内容
+
+| フォルダ | 内容 | 使っているもの |
+|---|---|---|
+| [demo](demo/README.md) | LEDとスイッチのデモ。環境構築の確認に使う | なし (ベアメタル) |
+| [rtos](rtos/README.md) | 同じデモをタスクに分けたもの | FreeRTOS |
+| [template](template/README.md) | 新しいプログラムを作るときのひな形 | FreeRTOS |
+| [usb/cdc_echo](usb/cdc_echo/README.md) | USB仮想シリアルポート。送った文字がそのまま返る | FreeRTOS、TinyUSB |
+| [usb/cdc_led](usb/cdc_led/README.md) | PCから送った文字でLEDを操作する | FreeRTOS、TinyUSB |
+| [usb/hid_keyboard](usb/hid_keyboard/README.md) | スイッチを押すと文字が入力されるUSBキーボード | FreeRTOS、TinyUSB |
+
+## 必要なもの
+
+| 種類 | 内容 |
+|---|---|
+| 基板 | Renesas Starter Kit+ for RX65N-2MB (R5F565NEDDFC) と専用電源 |
+| エミュレータ | E2 Lite |
+| PC | Linux (Ubuntu 26.04、x86_64で確認) |
+| コンパイラ | GCC for Renesas RX 14.2.0.202511-GNURX。e² studioに含まれるものを使う |
+| その他 | GNU Make、Python 3、unzip、psmisc。VS Codeを使う場合はC/C++拡張 |
+
+シミュレータで試すだけなら、基板とE2 Liteは不要です。コンパイラの入手や設定は、[環境構築手順](demo/doc/01_環境構築手順.md)を参照してください。
+
+## 始め方
+
+### 1. 取得する
+
+TinyUSBをサブモジュールとして使っているため、`--recurse-submodules`を付けます。
+
+```bash
+git clone --recurse-submodules https://github.com/Shiaki0317/RX65N_2MB_OSS.git
+cd RX65N_2MB_OSS
+```
+
+付け忘れた場合は、取得したフォルダの中で次を実行します。
+
+```bash
+git submodule update --init
+```
+
+資料の中の「`OSS`フォルダ」は、このフォルダ (`RX65N_2MB_OSS`) のことです。
+
+### 2. 基板なしで試す
+
+```bash
+cd demo
+make
+make test-sim
+```
+
+`OK: シミュレータ検証 26項目 + UART出力`と表示されれば成功です。
+
+### 3. 基板で動かす
+
+初回だけ、書き込みの準備をします。
+
+```bash
+make debugger                   # E2 Lite用GDBサーバーを展開 (プロジェクトごとに必要)
+sudo scripts/install_udev.sh    # E2 Liteを一般ユーザーで使えるようにする (PCごとに1回)
+```
+
+[基板を接続](demo/doc/01_環境構築手順.md#5-基板の接続)してから、書き込んで動かします。**基板に入っているプログラムは書き換えられます。**
+
+```bash
+make run                        # Ctrl+Cで終了
+```
+
+LED0〜3が順に点灯します。終了するとマイコンも止まります。
+
+### 共通のコマンド
+
+各プロジェクトのフォルダで実行します。
+
+| コマンド | 内容 | 基板 |
+|---|---|---|
+| `make` | ビルド | 不要 |
+| `make test-sim` | シミュレータで検証 | 不要 |
+| `make run` | 書き込んで動かす | 必要 |
+| `make flash` | 書き込みのみ | 必要 |
+| `make test-hw` | 書き込んで実機で自動検証 | 必要 |
+
+VS Codeでは、`demo`などの中ではなく`RX65N_2MB_OSS`フォルダを開きます。F5でデバッグできます。
+
+## 資料
+
+| 知りたいこと | 資料 |
+|---|---|
+| 環境の作り方、接続できないときの対処 | [環境構築手順](demo/doc/01_環境構築手順.md) |
+| 電源投入から動き出すまで、レジスタ設定、リンカスクリプト、ベクタ表 | [起動処理の解説](template/doc/起動処理の解説.md) |
+| FreeRTOSの仕組み | [rtosの解説書](rtos/doc/01_解説書.md) |
+| プログラムのどこを変えると、動作がどう変わるか | [変更ガイド](template/doc/変更ガイド.md) |
+| USBの仕組みと、USB機器の作り方 | [USBの解説書](usb/01_解説書.md)、[手順書](usb/02_手順書.md) |
+
+## 注意
+
+- USBのサンプルのベンダーID (`cafe`) は学習用です。製品には使えません。
+- オプション設定メモリ (0xFE7F5D00〜) には、意図的に何も書き込んでいません。ID保護などを誤って設定すると、基板に接続できなくなる恐れがあります。
+
+## ライセンス
+
+[MIT License](LICENSE)です。`iodefine.h` (BSD-3-Clause)、FreeRTOS (MIT)、TinyUSB (MIT) には、それぞれのライセンスが適用されます。詳しくは[THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)を参照してください。
