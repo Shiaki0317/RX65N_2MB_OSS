@@ -102,6 +102,20 @@
         { "label": "USB MEMORY: Test (simulator)", "type": "shell", "command": "make test-sim", "options": { "cwd": "${workspaceFolder}/usb/msc_ramdisk" }, "problemMatcher": [] },
         { "label": "USB MEMORY: Run (E2 Lite)", "type": "shell", "command": "make run", "options": { "cwd": "${workspaceFolder}/usb/msc_ramdisk" }, "problemMatcher": [] },
         { "label": "USB MEMORY: Flash (E2 Lite)", "type": "shell", "command": "make flash", "options": { "cwd": "${workspaceFolder}/usb/msc_ramdisk" }, "problemMatcher": [] },
-        { "label": "USB MEMORY: Test (hardware)", "type": "shell", "command": "make test-hw", "options": { "cwd": "${workspaceFolder}/usb/msc_ramdisk" }, "problemMatcher": [] }
+        { "label": "USB MEMORY: Test (hardware)", "type": "shell", "command": "make test-hw", "options": { "cwd": "${workspaceFolder}/usb/msc_ramdisk" }, "problemMatcher": [] },
+        {
+            "label": "USB HOST: Build",
+            "type": "shell",
+            "command": "make -j",
+            "options": { "cwd": "${workspaceFolder}/usb/host_demo" },
+            "group": "build",
+            "problemMatcher": { "base": "$gcc", "fileLocation": ["relative", "${workspaceFolder}/usb/host_demo"] }
+        },
+        { "label": "USB HOST: Clean", "type": "shell", "command": "make clean", "options": { "cwd": "${workspaceFolder}/usb/host_demo" }, "problemMatcher": [] },
+        { "label": "USB HOST: Show timeline (simulator)", "type": "shell", "command": "make sim", "options": { "cwd": "${workspaceFolder}/usb/host_demo" }, "problemMatcher": [] },
+        { "label": "USB HOST: Test (simulator)", "type": "shell", "command": "make test-sim", "options": { "cwd": "${workspaceFolder}/usb/host_demo" }, "problemMatcher": [] },
+        { "label": "USB HOST: Run (E2 Lite)", "type": "shell", "command": "make run", "options": { "cwd": "${workspaceFolder}/usb/host_demo" }, "problemMatcher": [] },
+        { "label": "USB HOST: Flash (E2 Lite)", "type": "shell", "command": "make flash", "options": { "cwd": "${workspaceFolder}/usb/host_demo" }, "problemMatcher": [] },
+        { "label": "USB HOST: Test (hardware)", "type": "shell", "command": "make test-hw", "options": { "cwd": "${workspaceFolder}/usb/host_demo" }, "problemMatcher": [] }
     ]
 }

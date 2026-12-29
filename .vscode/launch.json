@@ -241,6 +241,37 @@
         }
       ],
       "launchCompleteCommand": "exec-continue"
+    },
+    {
+      "name": "RX65N USB HOST: E2 Lite",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/usb/host_demo/build/host_demo.elf",
+      "cwd": "${workspaceFolder}/usb/host_demo",
+      "MIMode": "gdb",
+      "targetArchitecture": "arm",
+      "stopAtEntry": true,
+      "miDebuggerPath": "${env:HOME}/.local/share/renesas/e2_studio/toolchains/gcc-14.2.0.202511-GNURX-ELF/gcc_14.2.0.202511_rx_elf/bin/rx-elf-gdb",
+      "preLaunchTask": "USB HOST: Build",
+      "debugServerPath": "${workspaceFolder}/usb/host_demo/scripts/gdbserver.sh",
+      "serverStarted": "GDB: 61234",
+      "filterStdout": true,
+      "serverLaunchTimeout": 40000,
+      "customLaunchSetupCommands": [
+        {
+          "text": "file ${workspaceFolder}/usb/host_demo/build/host_demo.elf"
+        },
+        {
+          "text": "-gdb-set mi-async on"
+        },
+        {
+          "text": "-gdb-set non-stop on"
+        },
+        {
+          "text": "source ${workspaceFolder}/usb/host_demo/scripts/e2lite_launch.gdb"
+        }
+      ],
+      "launchCompleteCommand": "exec-continue"
     }
   ]
 }
