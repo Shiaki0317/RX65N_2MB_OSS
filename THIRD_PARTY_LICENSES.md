@@ -14,7 +14,7 @@
 
 入手元: [renesas/rx-driver-package](https://github.com/renesas/rx-driver-package)のRX65N用ファイル (GCC向け)。内容は変更していません。
 
-```
+```text
 Copyright (c) 2015(2016-2025) Renesas Electronics Corporation and/or its affiliates
 
 Redistribution and use in source and binary forms, with or without
