@@ -18,6 +18,7 @@ Renesas Starter Kit+ for RX65N-2MBのプログラムを、LinuxのGCC、Make、V
 | [usb/cdc_echo](usb/cdc_echo/README.md) | USB仮想シリアルポート。送った文字がそのまま返る | FreeRTOS、TinyUSB |
 | [usb/cdc_led](usb/cdc_led/README.md) | PCから送った文字でLEDを操作する | FreeRTOS、TinyUSB |
 | [usb/hid_keyboard](usb/hid_keyboard/README.md) | スイッチを押すと文字が入力されるUSBキーボード | FreeRTOS、TinyUSB |
+| [usb/msc_ramdisk](usb/msc_ramdisk/README.md) | 基板のRAMに保存するUSBメモリ | FreeRTOS、TinyUSB |
 
 ## 必要なもの
 
@@ -99,7 +100,8 @@ VS Codeでは、`demo`などの中ではなく`RX65N_2MB_OSS`フォルダを開�
 | 電源投入から動き出すまで、レジスタ設定、リンカスクリプト、ベクタ表 | [起動処理の解説](template/doc/起動処理の解説.md) |
 | FreeRTOSの仕組み | [rtosの解説書](rtos/doc/01_解説書.md) |
 | プログラムのどこを変えると、動作がどう変わるか | [変更ガイド](template/doc/変更ガイド.md) |
-| USBの仕組みと、USB機器の作り方 | [USBの解説書](usb/01_解説書.md)、[手順書](usb/02_手順書.md) |
+| USBの仕組みと、USB機器の作り方 | [USBの解説書](usb/doc/01_解説書.md)、[手順書](usb/doc/02_手順書.md) |
+| USBの各サンプルで実施した内容と確認の結果 | [USBの実施内容](usb/doc/03_実施内容.md) |
 
 ## 注意
 

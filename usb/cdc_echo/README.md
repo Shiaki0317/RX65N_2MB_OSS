@@ -1,7 +1,7 @@
 # USB仮想シリアルポート (TinyUSB + template)
 
 RSK+ RX65N-2MBを、PCから仮想シリアルポート (CDC) として見えるUSB機器にします。PCから送った文字が、そのまま返ります。
-[template](../../template/README.md) (FreeRTOS) をコピーし、[TinyUSB](https://github.com/hathach/tinyusb)を加えたものです。USBの仕組みは[解説書](../01_解説書.md)を参照してください。
+[template](../../template/README.md) (FreeRTOS) をコピーし、[TinyUSB](https://github.com/hathach/tinyusb)を加えたものです。USBの仕組みは[解説書](../doc/01_解説書.md)を参照してください。
 
 ## 動作
 

@@ -7,3 +7,6 @@
 [submodule "usb/hid_keyboard/third_party/tinyusb"]
 	path = usb/hid_keyboard/third_party/tinyusb
 	url = https://github.com/hathach/tinyusb.git
+[submodule "usb/msc_ramdisk/third_party/tinyusb"]
+	path = usb/msc_ramdisk/third_party/tinyusb
+	url = https://github.com/hathach/tinyusb.git

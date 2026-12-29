@@ -88,6 +88,20 @@
         { "label": "USB KEYBOARD: Test (simulator)", "type": "shell", "command": "make test-sim", "options": { "cwd": "${workspaceFolder}/usb/hid_keyboard" }, "problemMatcher": [] },
         { "label": "USB KEYBOARD: Run (E2 Lite)", "type": "shell", "command": "make run", "options": { "cwd": "${workspaceFolder}/usb/hid_keyboard" }, "problemMatcher": [] },
         { "label": "USB KEYBOARD: Flash (E2 Lite)", "type": "shell", "command": "make flash", "options": { "cwd": "${workspaceFolder}/usb/hid_keyboard" }, "problemMatcher": [] },
-        { "label": "USB KEYBOARD: Test (hardware)", "type": "shell", "command": "make test-hw", "options": { "cwd": "${workspaceFolder}/usb/hid_keyboard" }, "problemMatcher": [] }
+        { "label": "USB KEYBOARD: Test (hardware)", "type": "shell", "command": "make test-hw", "options": { "cwd": "${workspaceFolder}/usb/hid_keyboard" }, "problemMatcher": [] },
+        {
+            "label": "USB MEMORY: Build",
+            "type": "shell",
+            "command": "make -j",
+            "options": { "cwd": "${workspaceFolder}/usb/msc_ramdisk" },
+            "group": "build",
+            "problemMatcher": { "base": "$gcc", "fileLocation": ["relative", "${workspaceFolder}/usb/msc_ramdisk"] }
+        },
+        { "label": "USB MEMORY: Clean", "type": "shell", "command": "make clean", "options": { "cwd": "${workspaceFolder}/usb/msc_ramdisk" }, "problemMatcher": [] },
+        { "label": "USB MEMORY: Show timeline (simulator)", "type": "shell", "command": "make sim", "options": { "cwd": "${workspaceFolder}/usb/msc_ramdisk" }, "problemMatcher": [] },
+        { "label": "USB MEMORY: Test (simulator)", "type": "shell", "command": "make test-sim", "options": { "cwd": "${workspaceFolder}/usb/msc_ramdisk" }, "problemMatcher": [] },
+        { "label": "USB MEMORY: Run (E2 Lite)", "type": "shell", "command": "make run", "options": { "cwd": "${workspaceFolder}/usb/msc_ramdisk" }, "problemMatcher": [] },
+        { "label": "USB MEMORY: Flash (E2 Lite)", "type": "shell", "command": "make flash", "options": { "cwd": "${workspaceFolder}/usb/msc_ramdisk" }, "problemMatcher": [] },
+        { "label": "USB MEMORY: Test (hardware)", "type": "shell", "command": "make test-hw", "options": { "cwd": "${workspaceFolder}/usb/msc_ramdisk" }, "problemMatcher": [] }
     ]
 }
