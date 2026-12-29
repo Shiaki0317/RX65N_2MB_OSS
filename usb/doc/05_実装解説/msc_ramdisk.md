@@ -88,3 +88,7 @@ static uint8_t s_disk[DISK_BLOCK_COUNT][DISK_BLOCK_SIZE] __attribute__((section(
 | `template`の`src/app.c`、リンカスクリプト | `switch_task`、拡張RAMの区画`.ram2` | スイッチはSW1だけを見る |
 
 FATとUSBメモリの規格書を直接読んだ記録はありません。ディスクの構造は、PCでの読み書きと検査ツール`fsck.vfat`で確かめました。
+
+## 4. ハードウェアマニュアルとの照合
+
+USBの設定は`cdc_echo`と同じコードなので、[cdc_echo.md の4章](cdc_echo.md#4-ハードウェアマニュアルとの照合)がそのまま当てはまります。このサンプルで加えた処理は、USBのレジスタを直接操作しません。
