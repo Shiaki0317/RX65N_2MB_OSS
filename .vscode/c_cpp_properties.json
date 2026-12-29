@@ -3,7 +3,7 @@
   "configurations": [
     {
       "name": "linux-gcc-x64",
-      "compilerPath": "/usr/bin/gcc",
+      "compilerPath": "gcc",
       "compilerArgs": [
         "-misa=v2",
         "-mlittle-endian-data"
