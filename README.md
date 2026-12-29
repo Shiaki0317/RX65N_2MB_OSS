@@ -104,7 +104,7 @@ VS Codeでは、`demo`などの中ではなく`RX65N_2MB_OSS`フォルダを開�
 | FreeRTOSの仕組み | [rtosの解説書](rtos/doc/01_解説書.md) |
 | プログラムのどこを変えると、動作がどう変わるか | [変更ガイド](template/doc/変更ガイド.md) |
 | USBの仕組みと、USB機器やホストの作り方 | [USBの解説書](usb/doc/01_解説書.md)、[手順書](usb/doc/02_手順書.md) |
-| USBの各サンプルで実施した内容と確認の結果 | [USBの実施内容](usb/doc/03_実施内容.md) |
+| USBの各サンプルで実施した内容と確認の結果 | [USBの実施内容](usb/doc/03_実施内容.md)、[host_demoの試験結果](usb/doc/04_試験結果.md) |
 
 ## 注意
 
