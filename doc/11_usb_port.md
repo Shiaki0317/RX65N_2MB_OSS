@@ -136,7 +136,7 @@ TinyUSBが時間を測るために呼ぶ関数です。`board_millis`の値を�
 
 | したいこと | 注意 |
 | --- | --- |
-| 別のUSBデバイスを作る | `usb_port.c`は、基本の種類をそのまま写す。変えるのは`app.c`、`usb_descriptors.c`、`tusb_config.h` |
+| 別のUSBデバイスを作る | `usb_port.c`は、基本の種類をそのまま写す。変えるのは`app.c`、[usb_descriptors.c](12_usb_descriptors.md)、`tusb_config.h` |
 | PLLの速さを変える | `SCKCR2`で48MHzになるか。選べるのは2、3、4、5で割った値だけ |
 | 優先レベルを変える | FreeRTOSを使う版は4まで。使わない版は、1msの時計 (5) より低くする |
 | 割り込みの番号を変える | できない (TinyUSBが185番を使う) |
