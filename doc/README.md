@@ -9,6 +9,7 @@
 | [03_startup.md](03_startup.md) | `src/startup.S` | 電源投入から`main`までの処理 |
 | [04_デバッガの設定.md](04_デバッガの設定.md) | `.vscode/`、`scripts/gdbserver.sh`など | E2 Liteへの接続とF5デバッグ |
 | [05_デバッグ用スクリプト.md](05_デバッグ用スクリプト.md) | `scripts/`、`tests/` | 書き込み、実機の検証、シミュレータの検証 |
+| [06_起動番地.md](06_起動番地.md) | `src/vectors.c`、`linker/r5f565ne.ld` | 電源投入時にCPUが見る番地と、プログラムが始まる番地 |
 
 ## 全体のつながり
 
