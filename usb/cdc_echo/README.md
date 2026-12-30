@@ -41,7 +41,7 @@ wait
 
 | ファイル | 内容 |
 | --- | --- |
-| `../third_party/tinyusb/` | TinyUSBのソース (変更なし)。`usb`の5つのプロジェクトで共有 |
+| `../third_party/tinyusb/` | TinyUSBのソース (変更なし)。`usb`と`usb_no_rtos`のプロジェクトで共有 |
 | `include/tusb_config.h` | TinyUSBの設定。FreeRTOS上で動かす |
 | `src/usb_port.c`、`include/usb_port.h` | USBのクロック、端子、割り込み |
 | `src/usb_descriptors.c` | PCへの自己紹介 (記述子) |
@@ -54,4 +54,4 @@ USB割り込みの優先レベルは4 (`configMAX_SYSCALL_INTERRUPT_PRIORITY`) �
 
 ## TinyUSBの版
 
-`usb/third_party/tinyusb/`のソースを、`usb`の5つのプロジェクトで共有しています。コミット`2d09fd9ba9179ce2ed3853a685d65bfbd35165a6`に固定しています。版の変え方は[環境構築手順の7章](../../demo/doc/01_環境構築手順.md#7-freertosとtinyusbの版)にあります。
+`usb/third_party/tinyusb/`のソースを、`usb`と`usb_no_rtos`の、それぞれ5つのプロジェクトで共有しています。コミット`2d09fd9ba9179ce2ed3853a685d65bfbd35165a6`に固定しています。版の変え方は[環境構築手順の7章](../../demo/doc/01_環境構築手順.md#7-freertosとtinyusbの版)にあります。

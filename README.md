@@ -20,6 +20,9 @@ Renesas Starter Kit+ for RX65N-2MBのプログラムを、LinuxのGCC、Make、V
 | [usb/hid_keyboard](usb/hid_keyboard/README.md) | スイッチを押すと文字が入力されるUSBキーボード | FreeRTOS、TinyUSB |
 | [usb/msc_ramdisk](usb/msc_ramdisk/README.md) | 基板のRAMに保存するUSBメモリ | FreeRTOS、TinyUSB |
 | [usb/host_demo](usb/host_demo/README.md) | 基板にキーボードやUSBメモリをつなぐ (ホスト)。USBハブを使えば2台まで。**ジャンパの変更が必要** | FreeRTOS、TinyUSB |
+| [usb_no_rtos](usb_no_rtos/doc/README.md) | `usb`と同じ5つのサンプルとひな形を、RTOSを使わずに作り直したもの。`host_demo`は**ジャンパの変更が必要** | TinyUSB |
+
+初めての人は、[USBチュートリアル](usb_tutorial/README.md)から始めてください。環境構築から`usb`の5つのサンプルまでを、8つのステップで順に作りながら学べます。最初に、USBと開発環境の技術の[全体像](usb_tutorial/00_全体像.md)を示しています。RTOSを使わずに学びたい人には、同じ構成の[USBチュートリアル (RTOSなし)](usb_no_rtos_tutorial/README.md)があります。
 
 `create_usb_data_files.sh`は、`host_demo`で多数のファイルの表示を試すための道具です。指定したフォルダに、小さなファイルを100個作ります。使い方は`bash create_usb_data_files.sh USBメモリのフォルダ`です。
 
@@ -93,6 +96,7 @@ VS Codeでは、`demo`などの中ではなく`RX65N_2MB_OSS`フォルダを開�
 
 | 知りたいこと | 資料 |
 | --- | --- |
+| 環境構築からUSBまでを、順を追って学ぶ方法 | [USBチュートリアル](usb_tutorial/README.md)、[RTOSなし版](usb_no_rtos_tutorial/README.md) |
 | 環境の作り方、接続できないときの対処 | [環境構築手順](demo/doc/01_環境構築手順.md) |
 | 使っているFreeRTOSとTinyUSBの版、最新版への変え方 | [環境構築手順の7章](demo/doc/01_環境構築手順.md#7-freertosとtinyusbの版) |
 | 電源投入から動き出すまで、レジスタ設定、リンカスクリプト、ベクタ表 | [起動処理の解説](template/doc/起動処理の解説.md) |
@@ -101,11 +105,12 @@ VS Codeでは、`demo`などの中ではなく`RX65N_2MB_OSS`フォルダを開�
 | プログラムのどこを変えると、動作がどう変わるか | [変更ガイド](template/doc/変更ガイド.md) |
 | USBの仕組みと、USB機器やホストの作り方 | [USBの解説書](usb/doc/01_解説書.md)、[手順書](usb/doc/02_手順書.md) |
 | USBの各サンプルで実施した内容と確認の結果 | [USBの実施内容](usb/doc/03_実施内容.md)、[host_demoの試験結果](usb/doc/04_試験結果.md) |
+| RTOSを使わずにUSBを動かす方法、RTOSありとの違い | [解説書](usb_no_rtos/doc/01_解説書.md)、[移し方の手順書](usb_no_rtos/doc/02_手順書.md)、[実施内容](usb_no_rtos/doc/03_実施内容.md) |
 | USBの各サンプルの、コードの差分、そうした理由、参考にしたもの | [USBの実装解説](usb/doc/05_実装解説/README.md) |
 
 ## 注意
 
-- `host_demo`だけは、ジャンパの位置が他のサンプルと違います。**変える前に電源を切り、USB0_2のケーブルを抜いてください。** PCとつないだままだと、両方の5Vがぶつかり、PCや基板が壊れる恐れがあります。手順は[host_demoの準備](usb/host_demo/README.md#準備-ジャンパを変える)にあります。
+- `host_demo` (`usb`と`usb_no_rtos`の両方) だけは、ジャンパの位置が他のサンプルと違います。**変える前に電源を切り、USB0_2のケーブルを抜いてください。** PCとつないだままだと、両方の5Vがぶつかり、PCや基板が壊れる恐れがあります。手順は[host_demoの準備](usb/host_demo/README.md#準備-ジャンパを変える)にあります。
 - USB機器のサンプルのベンダーID (`cafe`) は学習用です。製品には使えません。
 - オプション設定メモリ (0xFE7F5D00〜) には、意図的に何も書き込んでいません。ID保護などを誤って設定すると、基板に接続できなくなる恐れがあります。
 

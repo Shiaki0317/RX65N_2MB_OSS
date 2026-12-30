@@ -1,5 +1,6 @@
 {
   "default": true,
   "MD010": { "ignore_code_languages": ["makefile"] },
-  "MD013": false
+  "MD013": false,
+  "MD033": { "allowed_elements": ["details", "summary"] }
 }
