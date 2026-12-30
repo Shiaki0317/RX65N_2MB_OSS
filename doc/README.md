@@ -13,6 +13,7 @@
 | [07_vectors.md](07_vectors.md) | `src/vectors.c` | 例外と割り込みの表、割り込みの追加、想定外の割り込みで止まったときの調べ方 |
 | [08_board.md](08_board.md) | `src/board.c`、`include/board.h` | クロック、LED、スイッチ、タイマ、シリアルの初期化と、使える関数 |
 | [09_main.md](09_main.md) | `src/main.c` | 準備の順番、処理の動かし始め方、異常停止とその理由の調べ方 |
+| [10_app.md](10_app.md) | `src/app.c`、`include/app.h` | 自分の処理の書き方、FreeRTOSの有無による違い、スイッチ、記録、USBの共通の作り |
 
 ## 全体のつながり
 
@@ -45,6 +46,7 @@ src/*.c、startup.S ──コンパイル──→ build/*.o
 | `src/vectors.c` | 割り込みの表に登録した関数と、`default_handler`の中身。例外の表は同じ ([一覧](07_vectors.md#2-プロジェクトごとの違い)) |
 | `src/board.c`、`include/board.h` | 4種類ある。クロックと端子の設定は同じで、タイマ、LEDの操作、シリアルの送り方が違う ([一覧](08_board.md#2-プロジェクトごとの違い)) |
 | `src/main.c` | 4種類ある。FreeRTOSの有無と、処理を書く場所が違う ([一覧](09_main.md#1-プロジェクトごとの違い)) |
+| `src/app.c` | `demo`と`rtos`にはない。12プロジェクトですべて違うが、作り方は共通 ([一覧](10_app.md#1-プロジェクトごとの違い)) |
 | `scripts/e2lite.py`、`e2lite_launch.gdb` | `demo`だけ、呼び出し元をたどる上限 (`set backtrace limit 20`) がない |
 | `Makefile` | `TARGET`、FreeRTOSとTinyUSBの有無、シミュレータのコマンド |
 | `scripts/sim.sh`、`tests/sim.gdb` | FreeRTOSの有無で、時間の進め方が違う。`demo`と`rtos`は`sim_test.sh`を使う |

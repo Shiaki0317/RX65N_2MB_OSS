@@ -185,7 +185,7 @@ if (size > sizeof(buffer)) {
 
 | したいこと | 変える所 |
 | --- | --- |
-| LEDやUSBの処理を加える | C、Dは`app.c`。A、Bは`demo.c`か`main.c` |
+| LEDやUSBの処理を加える | C、Dは`app.c` ([書き方](10_app.md#5-処理を加える))。A、Bは`demo.c`か`main.c` |
 | 周辺回路の初期化を加える | [board.cの5.2](08_board.md#52-部品やタイマを加える) |
 | 起動メッセージを変える | A、Bは`main.c`。C、Dは`app_config.h`の`STARTUP_MESSAGE` |
 
