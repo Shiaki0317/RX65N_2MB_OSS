@@ -98,7 +98,7 @@ VS Codeでは、`demo`などの中ではなく`RX65N_2MB_OSS`フォルダを開�
 | --- | --- |
 | 環境構築からUSBまでを、順を追って学ぶ方法 | [USBチュートリアル](usb_tutorial/README.md)、[RTOSなし版](usb_no_rtos_tutorial/README.md) |
 | 環境の作り方、接続できないときの対処 | [環境構築手順](demo/doc/01_環境構築手順.md) |
-| 全プロジェクトに共通の仕組み (Makefile、リンカスクリプト、startup.S、vectors.c、board.c、main.c、app.c、usb_port.c、usb_descriptors.c、tusb_config.h、デバッガの設定、デバッグ用スクリプト) | [共通の仕組み](doc/README.md) |
+| 全プロジェクトに共通の仕組み (Makefile、リンカスクリプト、startup.S、vectors.c、board.c、main.c、app.c、usb_port.c、usb_descriptors.c、tusb_config.h、FreeRTOS、デバッガの設定、デバッグ用スクリプト) | [共通の仕組み](doc/README.md) |
 | 使っているFreeRTOSとTinyUSBの版、最新版への変え方 | [環境構築手順の7章](demo/doc/01_環境構築手順.md#7-freertosとtinyusbの版) |
 | 電源投入から動き出すまで、レジスタ設定、リンカスクリプト、ベクタ表 | [起動処理の解説](template/doc/起動処理の解説.md) |
 | クロックと周辺回路 (シリアル、タイマ、USBなど) を、なぜその値に設定したか | [ハードウェア設定の解説](template/doc/ハードウェア設定の解説.md) |

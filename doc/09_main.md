@@ -132,7 +132,7 @@ void app_fault(const char *what, int line)
 | TinyUSBの初期化に失敗した | `"tusb_init"` | 0 | USBのサンプル |
 | 異常なし | 0 (NULL) | 0 | B、C、D |
 
-- `vApplicationStackOverflowHook`は、スタックがあふれたときにFreeRTOSが呼ぶ関数です。名前はFreeRTOSが決めています。あふれ方によっては、見つけられないこともあります。
+- `vApplicationStackOverflowHook`は、スタックがあふれたときにFreeRTOSが呼ぶ関数です。名前はFreeRTOSが決めています。あふれ方によっては、見つけられないこともあります ([試した結果](14_FreeRTOS.md#スタックあふれの検出には限界がある))。
 - BとCでは、登録していない例外や割り込みは`rtos_fault`ではなく、`vectors.c`の`default_handler`で止まります。
 - Aには異常停止の仕組みがありません。例外と割り込みだけは`default_handler`で止まります。
 
@@ -226,4 +226,4 @@ Dで`app_loop`が戻らないと、`make test-sim`は`時間内に終わりま�
 | 3.2の呼び出し | `usb_no_rtos/template`の複製で`app_init`から`app_fault`を呼び、理由と行番号が出ることを確かめた |
 | 6章の`時間内に終わりません` | `usb_no_rtos/template`の複製で、`app_loop`の中に100ms待つループを入れた |
 
-スタックあふれ、スケジューラの開始の失敗、`tusb_init`の失敗は、起こして試していません。基板でも試していません。
+スタックあふれは、[FreeRTOSの資料](14_FreeRTOS.md)を書くときにシミュレータで試しました。スケジューラの開始の失敗と`tusb_init`の失敗は、起こして試していません。どれも基板では試していません。
