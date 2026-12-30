@@ -29,6 +29,12 @@ kernel_dirs() {
     (cd "$ROOT" && ls -d ./*/third_party/FreeRTOS-Kernel ./usb/*/third_party/FreeRTOS-Kernel | sed 's|^\./||')
 }
 
+# 検証するフォルダの一覧。usb_no_rtosはカーネルを持たないが、TinyUSBを共有している
+project_dirs() {
+    kernel_dirs | sed 's|/third_party/FreeRTOS-Kernel$||'
+    (cd "$ROOT" && ls -d usb_no_rtos/*/Makefile | sed 's|/Makefile$||')
+}
+
 latest_tag() {  # $1: URL  $2: タグの形
     git ls-remote --tags --refs "$1" | sed 's|.*refs/tags/||' | grep -E "$2" | sort -V | tail -n 1
 }
@@ -130,13 +136,12 @@ check_one() {  # $1: プロジェクト  $2: 記録ファイル
 }
 
 check() {
-    local logs dir project pid pids=() failed=0
+    local logs project pid pids=() failed=0
     logs=$(mktemp -d)
-    while read -r dir; do
-        project=${dir%/third_party/FreeRTOS-Kernel}
+    while read -r project; do
         check_one "$project" "$logs/${project//\//_}.log" &
         pids+=($!)
-    done < <(kernel_dirs)
+    done < <(project_dirs)
     for pid in "${pids[@]}"; do wait "$pid" || failed=1; done
     [[ $failed -eq 0 ]] || die "検証に失敗したプロジェクトがあります"
     rm -rf "$logs"

@@ -4,6 +4,8 @@ RSK+ RX65N-2MBを、TinyUSBとFreeRTOSを使ってUSB機器やUSBホストにす
 
 初めて学ぶ人には、ステップごとに手順書、解説書、技術詳細、仕様書をまとめた[USBチュートリアル](../../usb_tutorial/README.md)があります。
 
+同じサンプルをRTOSなしで作ったものは、[usb_no_rtos](../../usb_no_rtos/doc/README.md)にあります。
+
 | 文書 | 内容 | 読む場面 |
 | --- | --- | --- |
 | [01_解説書.md](01_解説書.md) | USB、基板のコネクタ、TinyUSBの仕組み | 最初に1〜4章を読む。動きの理由を知りたいとき |
