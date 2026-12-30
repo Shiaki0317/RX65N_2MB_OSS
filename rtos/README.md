@@ -47,7 +47,7 @@ LEDとスイッチの規則を書いた`src/demo.c`と`include/demo.h`は、`dem
 | `include/FreeRTOSConfig.h` | FreeRTOSの設定 |
 | `third_party/FreeRTOS-Kernel/` | カーネル本体とRXv2用ポート (`RX600v2`)。変更しない |
 
-カーネルは[公式リポジトリ](https://github.com/FreeRTOS/FreeRTOS-Kernel)のV11.3.3 (コミット`89592801`) から、必要なファイルだけを取り出したものです。ライセンスはMITです。
+カーネルは[公式リポジトリ](https://github.com/FreeRTOS/FreeRTOS-Kernel)のV11.3.3 (コミット`89592801`) から、必要なファイルだけを取り出したものです。ライセンスはMITです。版の変え方は[環境構築手順の7章](../demo/doc/01_環境構築手順.md#7-freertosとtinyusbの版)にあります。
 
 ## 変更するときの注意
 

@@ -17,8 +17,8 @@ vpath %.S src
 SRCS := $(wildcard src/*.c) $(wildcard src/*.S) $(wildcard $(KERNEL)/*.c) $(PORT)/port.c
 OBJS := $(patsubst %,$(BUILD)/%.o,$(notdir $(SRCS)))
 
-# TinyUSB (third_party/tinyusb: gitリポジトリのまま、変更しない)
-TUSB      := third_party/tinyusb/src
+# TinyUSB (usb/third_party/tinyusb: 5つのプロジェクトで共有。変更しない)
+TUSB      := ../third_party/tinyusb/src
 TUSB_SRCS := tusb.c common/tusb_fifo.c host/usbh.c host/hub.c class/hid/hid_host.c class/msc/msc_host.c \
              portable/renesas/rusb2/hcd_rusb2.c portable/renesas/rusb2/rusb2_common.c
 OBJS      += $(patsubst %,$(BUILD)/tusb/%.o,$(TUSB_SRCS))

@@ -41,7 +41,7 @@ wait
 
 | ファイル | 内容 |
 | --- | --- |
-| `third_party/tinyusb/` | TinyUSBのgitリポジトリ (変更なし) |
+| `../third_party/tinyusb/` | TinyUSBのソース (変更なし)。`usb`の5つのプロジェクトで共有 |
 | `include/tusb_config.h` | TinyUSBの設定。FreeRTOS上で動かす |
 | `src/usb_port.c`、`include/usb_port.h` | USBのクロック、端子、割り込み |
 | `src/usb_descriptors.c` | PCへの自己紹介 (記述子) |
@@ -52,14 +52,6 @@ wait
 
 USB割り込みの優先レベルは4 (`configMAX_SYSCALL_INTERRUPT_PRIORITY`) です。TinyUSBが割り込みの中でFreeRTOSのキューを使うため、これより上げると異常停止します。
 
-## TinyUSBの取得
+## TinyUSBの版
 
-コミット`2d09fd9ba9179ce2ed3853a685d65bfbd35165a6`に固定しています。取得し直す場合:
-
-```bash
-git init -q third_party/tinyusb
-cd third_party/tinyusb
-git remote add origin https://github.com/hathach/tinyusb.git
-git fetch --depth 1 origin 2d09fd9ba9179ce2ed3853a685d65bfbd35165a6
-git checkout -q FETCH_HEAD
-```
+`usb/third_party/tinyusb/`のソースを、`usb`の5つのプロジェクトで共有しています。コミット`2d09fd9ba9179ce2ed3853a685d65bfbd35165a6`に固定しています。版の変え方は[環境構築手順の7章](../../demo/doc/01_環境構築手順.md#7-freertosとtinyusbの版)にあります。
