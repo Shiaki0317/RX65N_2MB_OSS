@@ -13,3 +13,6 @@ tools/
 
 # PCごとの設定
 local.mk
+
+# 各自の練習用の作業場所
+/user/
