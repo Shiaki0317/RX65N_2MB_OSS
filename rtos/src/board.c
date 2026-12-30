@@ -3,6 +3,8 @@
 #include "iodefine.h"
 
 #define UART_BAUD 115200UL
+#define UART_BRR ((BOARD_PCLKB_HZ + 4UL * UART_BAUD) / (8UL * UART_BAUD) - 1UL)
+_Static_assert(UART_BRR <= 255UL, "UART_BAUD is too low (30000 or more)");
 
 /* 24MHz水晶 -> PLL x10 = 240MHz -> ICLK/PCLKA 120MHz, PCLKB/C/D・FCLK・BCLK 60MHz */
 static void clock_init(void)
@@ -64,7 +66,7 @@ static void uart_init(void)
     SCI8.SMR.BYTE = 0x00;                  /* 調歩同期 8N1, PCLKB/1 */
     SCI8.SCMR.BYTE = 0xF2;
     SCI8.SEMR.BYTE = 0x50;                 /* BGDM=1, ABCS=1: 1ビット = 8 x (BRR+1) クロック */
-    SCI8.BRR = (uint8_t)((BOARD_PCLKB_HZ + 4UL * UART_BAUD) / (8UL * UART_BAUD) - 1UL);
+    SCI8.BRR = (uint8_t)UART_BRR;
 
     PORTJ.PODR.BIT.B2 = 1;
     PORTJ.PDR.BIT.B2 = 1;
