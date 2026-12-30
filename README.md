@@ -1,6 +1,6 @@
 # RX65N-2MB 開発環境とサンプル (GCC / Make / VS Code)
 
-Renesas Starter Kit+ for RX65N-2MBのプログラムを、LinuxのGCC、Make、VS Codeで開発するためのサンプル集です。LEDの点滅から始めて、FreeRTOS、USB機器まで順に学べます。
+Renesas Starter Kit+ for RX65N-2MBのプログラムを、LinuxのGCC、Make、VS Codeで開発するためのサンプル集です。LEDの点滅から始めて、FreeRTOS、USB機器、USBホストまで順に学べます。
 
 - ビルド、書き込み、デバッグをコマンドラインかVS Codeで行える (e² studioのIDEは起動しない)
 - 基板がなくても、GDB内蔵のシミュレータで動きを確かめられる
@@ -19,6 +19,9 @@ Renesas Starter Kit+ for RX65N-2MBのプログラムを、LinuxのGCC、Make、V
 | [usb/cdc_led](usb/cdc_led/README.md) | PCから送った文字でLEDを操作する | FreeRTOS、TinyUSB |
 | [usb/hid_keyboard](usb/hid_keyboard/README.md) | スイッチを押すと文字が入力されるUSBキーボード | FreeRTOS、TinyUSB |
 | [usb/msc_ramdisk](usb/msc_ramdisk/README.md) | 基板のRAMに保存するUSBメモリ | FreeRTOS、TinyUSB |
+| [usb/host_demo](usb/host_demo/README.md) | 基板にキーボードやUSBメモリをつなぐ (ホスト)。USBハブを使えば2台まで。**ジャンパの変更が必要** | FreeRTOS、TinyUSB |
+
+`create_usb_data_files.sh`は、`host_demo`で多数のファイルの表示を試すための道具です。指定したフォルダに、小さなファイルを100個作ります。使い方は`bash create_usb_data_files.sh USBメモリのフォルダ`です。
 
 ## 必要なもの
 
@@ -100,12 +103,13 @@ VS Codeでは、`demo`などの中ではなく`RX65N_2MB_OSS`フォルダを開�
 | 電源投入から動き出すまで、レジスタ設定、リンカスクリプト、ベクタ表 | [起動処理の解説](template/doc/起動処理の解説.md) |
 | FreeRTOSの仕組み | [rtosの解説書](rtos/doc/01_解説書.md) |
 | プログラムのどこを変えると、動作がどう変わるか | [変更ガイド](template/doc/変更ガイド.md) |
-| USBの仕組みと、USB機器の作り方 | [USBの解説書](usb/doc/01_解説書.md)、[手順書](usb/doc/02_手順書.md) |
-| USBの各サンプルで実施した内容と確認の結果 | [USBの実施内容](usb/doc/03_実施内容.md) |
+| USBの仕組みと、USB機器やホストの作り方 | [USBの解説書](usb/doc/01_解説書.md)、[手順書](usb/doc/02_手順書.md) |
+| USBの各サンプルで実施した内容と確認の結果 | [USBの実施内容](usb/doc/03_実施内容.md)、[host_demoの試験結果](usb/doc/04_試験結果.md) |
 
 ## 注意
 
-- USBのサンプルのベンダーID (`cafe`) は学習用です。製品には使えません。
+- `host_demo`だけは、ジャンパの位置が他のサンプルと違います。**変える前に電源を切り、USB0_2のケーブルを抜いてください。** PCとつないだままだと、両方の5Vがぶつかり、PCや基板が壊れる恐れがあります。手順は[host_demoの準備](usb/host_demo/README.md#準備-ジャンパを変える)にあります。
+- USB機器のサンプルのベンダーID (`cafe`) は学習用です。製品には使えません。
 - オプション設定メモリ (0xFE7F5D00〜) には、意図的に何も書き込んでいません。ID保護などを誤って設定すると、基板に接続できなくなる恐れがあります。
 
 ## ライセンス

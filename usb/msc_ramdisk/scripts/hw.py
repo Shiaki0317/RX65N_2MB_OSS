@@ -273,7 +273,7 @@ def test_eject(b, log, data):
     b.run()
     raw = Path(image).read_bytes()
     check("基板のRAMの中身", data in raw, "PCが書いたファイルと一致")
-    fsck = subprocess.run(["/usr/sbin/fsck.vfat", "-n", str(image)], capture_output=True, text=True)
+    fsck = subprocess.run(["fsck.vfat", "-n", str(image)], capture_output=True, text=True)
     check("ディスクの構造 (fsck.vfat)", fsck.returncode == 0, fsck.stdout.strip().splitlines()[-1])
 
 

@@ -10,3 +10,6 @@
 [submodule "usb/msc_ramdisk/third_party/tinyusb"]
 	path = usb/msc_ramdisk/third_party/tinyusb
 	url = https://github.com/hathach/tinyusb.git
+[submodule "usb/host_demo/third_party/tinyusb"]
+	path = usb/host_demo/third_party/tinyusb
+	url = https://github.com/hathach/tinyusb.git
