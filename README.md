@@ -39,18 +39,12 @@ Renesas Starter Kit+ for RX65N-2MBのプログラムを、LinuxのGCC、Make、V
 
 ### 1. 取得する
 
-TinyUSBをサブモジュールとして使っているため、`--recurse-submodules`を付けます。
-
 ```bash
-git clone --recurse-submodules https://github.com/Shiaki0317/RX65N_2MB_OSS.git
+git clone https://github.com/Shiaki0317/RX65N_2MB_OSS.git
 cd RX65N_2MB_OSS
 ```
 
-付け忘れた場合は、取得したフォルダの中で次を実行します。
-
-```bash
-git submodule update --init
-```
+FreeRTOSとTinyUSBのソースも含まれているので、別に取得する必要はありません。
 
 資料の中の「`OSS`フォルダ」は、このフォルダ (`RX65N_2MB_OSS`) のことです。
 
@@ -100,6 +94,7 @@ VS Codeでは、`demo`などの中ではなく`RX65N_2MB_OSS`フォルダを開�
 | 知りたいこと | 資料 |
 | --- | --- |
 | 環境の作り方、接続できないときの対処 | [環境構築手順](demo/doc/01_環境構築手順.md) |
+| 使っているFreeRTOSとTinyUSBの版、最新版への変え方 | [環境構築手順の7章](demo/doc/01_環境構築手順.md#7-freertosとtinyusbの版) |
 | 電源投入から動き出すまで、レジスタ設定、リンカスクリプト、ベクタ表 | [起動処理の解説](template/doc/起動処理の解説.md) |
 | クロックと周辺回路 (シリアル、タイマ、USBなど) を、なぜその値に設定したか | [ハードウェア設定の解説](template/doc/ハードウェア設定の解説.md) |
 | FreeRTOSの仕組み | [rtosの解説書](rtos/doc/01_解説書.md) |
