@@ -21,6 +21,8 @@ Renesas Starter Kit+ for RX65N-2MBのプログラムを、LinuxのGCC、Make、V
 | [usb/msc_ramdisk](usb/msc_ramdisk/README.md) | 基板のRAMに保存するUSBメモリ | FreeRTOS、TinyUSB |
 | [usb/host_demo](usb/host_demo/README.md) | 基板にキーボードやUSBメモリをつなぐ (ホスト)。USBハブを使えば2台まで。**ジャンパの変更が必要** | FreeRTOS、TinyUSB |
 
+初めての人は、[USBチュートリアル](usb_tutorial/README.md)から始めてください。環境構築から`usb`の5つのサンプルまでを、8つのステップで順に作りながら学べます。最初に、USBと開発環境の技術の[全体像](usb_tutorial/00_全体像.md)を示しています。
+
 `create_usb_data_files.sh`は、`host_demo`で多数のファイルの表示を試すための道具です。指定したフォルダに、小さなファイルを100個作ります。使い方は`bash create_usb_data_files.sh USBメモリのフォルダ`です。
 
 ## 必要なもの
@@ -93,6 +95,7 @@ VS Codeでは、`demo`などの中ではなく`RX65N_2MB_OSS`フォルダを開�
 
 | 知りたいこと | 資料 |
 | --- | --- |
+| 環境構築からUSBまでを、順を追って学ぶ方法 | [USBチュートリアル](usb_tutorial/README.md) |
 | 環境の作り方、接続できないときの対処 | [環境構築手順](demo/doc/01_環境構築手順.md) |
 | 使っているFreeRTOSとTinyUSBの版、最新版への変え方 | [環境構築手順の7章](demo/doc/01_環境構築手順.md#7-freertosとtinyusbの版) |
 | 電源投入から動き出すまで、レジスタ設定、リンカスクリプト、ベクタ表 | [起動処理の解説](template/doc/起動処理の解説.md) |
