@@ -16,6 +16,7 @@
 | [10_app.md](10_app.md) | `src/app.c`、`include/app.h` | 自分の処理の書き方、FreeRTOSの有無による違い、スイッチ、記録、USBの共通の作り |
 | [11_usb_port.md](11_usb_port.md) | `src/usb_port.c`、`include/usb_port.h` | USB回路の準備、割り込み、TinyUSBに足りない処理。USBのサンプルだけ |
 | [12_usb_descriptors.md](12_usb_descriptors.md) | `src/usb_descriptors.c` | PCに送る自己紹介のデータ、名前とIDの変え方。USBデバイスのサンプルだけ |
+| [13_tusb_config.md](13_tusb_config.md) | `include/tusb_config.h` | TinyUSBの設定の意味、メモリへの影響、動作記録の見方。USBのサンプルだけ |
 
 ## 全体のつながり
 
@@ -51,6 +52,7 @@ src/*.c、startup.S ──コンパイル──→ build/*.o
 | `src/app.c` | `demo`と`rtos`にはない。12プロジェクトですべて違うが、作り方は共通 ([一覧](10_app.md#1-プロジェクトごとの違い)) |
 | `src/usb_port.c` | USBの10個だけにある。デバイスかホストかと、FreeRTOSの有無で6種類 ([一覧](11_usb_port.md#2-プロジェクトごとの違い)) |
 | `src/usb_descriptors.c` | USBデバイスの8個だけにある。シリアル、キーボード、USBメモリの3種類 ([一覧](12_usb_descriptors.md#2-プロジェクトごとの違い)) |
+| `include/tusb_config.h` | USBの10個だけにある。使う機能の4種類と、FreeRTOSの有無で8種類 ([一覧](13_tusb_config.md#2-プロジェクトごとの違い)) |
 | `scripts/e2lite.py`、`e2lite_launch.gdb` | `demo`だけ、呼び出し元をたどる上限 (`set backtrace limit 20`) がない |
 | `Makefile` | `TARGET`、FreeRTOSとTinyUSBの有無、シミュレータのコマンド |
 | `scripts/sim.sh`、`tests/sim.gdb` | FreeRTOSの有無で、時間の進め方が違う。`demo`と`rtos`は`sim_test.sh`を使う |

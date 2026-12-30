@@ -140,7 +140,7 @@ USBメモリのシリアル番号は、規格により12文字以上の`0`〜`9`
 | ファイル | 決めること |
 | --- | --- |
 | `usb_descriptors.c` | PCに何と名乗るか |
-| `include/tusb_config.h` | TinyUSBのどの機能を使うか (`CFG_TUD_CDC`など) |
+| `include/tusb_config.h` | TinyUSBのどの機能を使うか (`CFG_TUD_CDC`など。[説明](13_tusb_config.md)) |
 | `app.c` | データをどう扱うか |
 
 機能のソース (`cdc_device.c`など) を`Makefile`で加えることも必要です。近いサンプルを写して始めるのが確実です。
@@ -163,7 +163,8 @@ _Static_assert(sizeof(s_config) == CONFIG_LEN, "CONFIG_LEN is wrong");
 | 2つの出入り口に同じ番号を付ける | 成功 | データを正しく送受信できない (推定) |
 | 文字列が31文字を超える | 成功 | 31文字で切れる |
 | 1章の関数の名前を間違える | エラー `undefined reference` | - |
-| `tusb_config.h`で機能を0にしたまま | - | PCが構成を選んだときに失敗し、`tud_mount_cb`が呼ばれない |
+| `tusb_config.h`で、使っている機能を0にする | エラー | - |
+| `tusb_config.h`の個数が、記述子の機能の数より少ない | 成功 | PCが構成を選んだときに失敗し、`tud_mount_cb`が呼ばれない (推定) |
 
 ## 6. PCで確かめる
 
@@ -199,6 +200,6 @@ GCC=~/.local/share/renesas/e2_studio/toolchains/gcc-14.2.0.202511-GNURX-ELF/gcc_
 | 2章の長さと出入り口 | `usb`の3種類の`.elf`から、記述子のバイト列を取り出した |
 | 3.3の31文字 | `usb_no_rtos/cdc_echo`の複製で40文字にし、シミュレータで返す値を読んだ |
 | 4.3の検査 | 3種類とも今の値ではエラーにならず、`cdc_echo`の複製で長さを間違えるとエラーになった |
-| 5章のビルド結果 | `usb_no_rtos/cdc_echo`の複製で試した。機能を0にした場合は、TinyUSBの処理を読んだだけ |
+| 5章のビルド結果 | `usb_no_rtos/cdc_echo`の複製で試した。機能を0にした場合は、3種類の複製で試した。個数が足りない場合は、TinyUSBの処理を読んだだけ |
 
 PCでの認識は、以前に基板で確かめたものです。間違えた記述子を基板で動かしたり、6章の`lsusb`を今回改めて実行したりはしていません。
