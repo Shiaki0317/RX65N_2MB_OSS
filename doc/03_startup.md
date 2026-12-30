@@ -58,7 +58,7 @@ Cの`reset_handler`は、アセンブラでは先頭に`_`を付けて`_reset_ha
 | 止まった場所 | 疑う所 |
 | --- | --- |
 | `main`の最初の`while` | リンカスクリプトか`startup.S`の変更 |
-| `default_handler` | 登録していない割り込みか例外。[調べ方](../template/doc/起動処理の解説.md#96-default_handlerで止まったときの調べ方) |
+| `default_handler` | 登録していない割り込みか例外。[調べ方](07_vectors.md#7-default_handlerで止まったとき) |
 | `startup.S`の最後の`bra` | `main`から戻っている |
 
 ## 5. 変更するとき

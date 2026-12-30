@@ -10,6 +10,7 @@
 | [04_デバッガの設定.md](04_デバッガの設定.md) | `.vscode/`、`scripts/gdbserver.sh`など | E2 Liteへの接続とF5デバッグ |
 | [05_デバッグ用スクリプト.md](05_デバッグ用スクリプト.md) | `scripts/`、`tests/` | 書き込み、実機の検証、シミュレータの検証 |
 | [06_起動番地.md](06_起動番地.md) | `src/vectors.c`、`linker/r5f565ne.ld` | 電源投入時にCPUが見る番地と、プログラムが始まる番地 |
+| [07_vectors.md](07_vectors.md) | `src/vectors.c` | 例外と割り込みの表、割り込みの追加、想定外の割り込みで止まったときの調べ方 |
 
 ## 全体のつながり
 
@@ -39,6 +40,7 @@ src/*.c、startup.S ──コンパイル──→ build/*.o
 | `linker/r5f565ne.ld` | なし |
 | `scripts/gdbserver.sh`、`setup_debugger.sh`、`install_udev.sh` | なし |
 | `src/startup.S` | 割り込みを許可する場所を書いたコメントだけ。命令は同じ |
+| `src/vectors.c` | 割り込みの表に登録した関数と、`default_handler`の中身。例外の表は同じ ([一覧](07_vectors.md#2-プロジェクトごとの違い)) |
 | `scripts/e2lite.py`、`e2lite_launch.gdb` | `demo`だけ、呼び出し元をたどる上限 (`set backtrace limit 20`) がない |
 | `Makefile` | `TARGET`、FreeRTOSとTinyUSBの有無、シミュレータのコマンド |
 | `scripts/sim.sh`、`tests/sim.gdb` | FreeRTOSの有無で、時間の進め方が違う。`demo`と`rtos`は`sim_test.sh`を使う |
@@ -57,7 +59,7 @@ md5sum */linker/r5f565ne.ld usb*/*/linker/r5f565ne.ld | awk '{print $1}' | sort 
 | 知りたいこと | 資料 |
 | --- | --- |
 | 環境の作り方、接続できないときの対処 | [環境構築手順](../demo/doc/01_環境構築手順.md) |
-| `main`より後の流れ、クロックの設定、`vectors.c` | [起動処理の解説](../template/doc/起動処理の解説.md) |
+| `main`より後の流れ、クロックの設定 | [起動処理の解説](../template/doc/起動処理の解説.md) |
 | 周辺回路を、なぜその値に設定したか | [ハードウェア設定の解説](../template/doc/ハードウェア設定の解説.md) |
 | 順を追って手を動かす学び方 | [USBチュートリアル](../usb_tutorial/README.md) |
 
