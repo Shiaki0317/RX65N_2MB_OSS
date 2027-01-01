@@ -21,6 +21,8 @@ Renesas Starter Kit+ for RX65N-2MBのプログラムを、LinuxのGCC、Make、V
 | [usb/msc_ramdisk](usb/msc_ramdisk/README.md) | 基板のRAMに保存するUSBメモリ | FreeRTOS、TinyUSB |
 | [usb/host_demo](usb/host_demo/README.md) | 基板にキーボードやUSBメモリをつなぐ (ホスト)。USBハブを使えば2台まで。**ジャンパの変更が必要** | FreeRTOS、TinyUSB |
 | [usb_no_rtos](usb_no_rtos/doc/README.md) | `usb`と同じ5つのサンプルとひな形を、RTOSを使わずに作り直したもの。`host_demo`は**ジャンパの変更が必要** | TinyUSB |
+| [self_usb](self_usb/README.md) | USBのライブラリを自作した仮想シリアルポート | FreeRTOS、自作ライブラリ |
+| [self_usb_no_rtos](self_usb_no_rtos/README.md) | 同じ自作ライブラリを、RTOSを使わずに動かすもの | 自作ライブラリ |
 
 初めての人は、[USBチュートリアル](usb_tutorial/README.md)から始めてください。環境構築から`usb`の5つのサンプルまでを、8つのステップで順に作りながら学べます。最初に、USBと開発環境の技術の[全体像](usb_tutorial/00_全体像.md)を示しています。RTOSを使わずに学びたい人には、同じ構成の[USBチュートリアル (RTOSなし)](usb_no_rtos_tutorial/README.md)があります。
 

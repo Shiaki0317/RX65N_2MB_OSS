@@ -200,6 +200,34 @@
         { "label": "NO RTOS USB HOST: Test (simulator)", "type": "shell", "command": "make test-sim", "options": { "cwd": "${workspaceFolder}/usb_no_rtos/host_demo" }, "problemMatcher": [] },
         { "label": "NO RTOS USB HOST: Run (E2 Lite)", "type": "shell", "command": "make run", "options": { "cwd": "${workspaceFolder}/usb_no_rtos/host_demo" }, "problemMatcher": [] },
         { "label": "NO RTOS USB HOST: Flash (E2 Lite)", "type": "shell", "command": "make flash", "options": { "cwd": "${workspaceFolder}/usb_no_rtos/host_demo" }, "problemMatcher": [] },
-        { "label": "NO RTOS USB HOST: Test (hardware)", "type": "shell", "command": "make test-hw", "options": { "cwd": "${workspaceFolder}/usb_no_rtos/host_demo" }, "problemMatcher": [] }
+        { "label": "NO RTOS USB HOST: Test (hardware)", "type": "shell", "command": "make test-hw", "options": { "cwd": "${workspaceFolder}/usb_no_rtos/host_demo" }, "problemMatcher": [] },
+        {
+            "label": "SELF USB: Build",
+            "type": "shell",
+            "command": "make -j",
+            "options": { "cwd": "${workspaceFolder}/self_usb" },
+            "group": "build",
+            "problemMatcher": { "base": "$gcc", "fileLocation": ["relative", "${workspaceFolder}/self_usb"] }
+        },
+        { "label": "SELF USB: Clean", "type": "shell", "command": "make clean", "options": { "cwd": "${workspaceFolder}/self_usb" }, "problemMatcher": [] },
+        { "label": "SELF USB: Show timeline (simulator)", "type": "shell", "command": "make sim", "options": { "cwd": "${workspaceFolder}/self_usb" }, "problemMatcher": [] },
+        { "label": "SELF USB: Test (simulator)", "type": "shell", "command": "make test-sim", "options": { "cwd": "${workspaceFolder}/self_usb" }, "problemMatcher": [] },
+        { "label": "SELF USB: Run (E2 Lite)", "type": "shell", "command": "make run", "options": { "cwd": "${workspaceFolder}/self_usb" }, "problemMatcher": [] },
+        { "label": "SELF USB: Flash (E2 Lite)", "type": "shell", "command": "make flash", "options": { "cwd": "${workspaceFolder}/self_usb" }, "problemMatcher": [] },
+        { "label": "SELF USB: Test (hardware)", "type": "shell", "command": "make test-hw", "options": { "cwd": "${workspaceFolder}/self_usb" }, "problemMatcher": [] },
+        {
+            "label": "SELF USB NO RTOS: Build",
+            "type": "shell",
+            "command": "make -j",
+            "options": { "cwd": "${workspaceFolder}/self_usb_no_rtos" },
+            "group": "build",
+            "problemMatcher": { "base": "$gcc", "fileLocation": ["relative", "${workspaceFolder}/self_usb_no_rtos"] }
+        },
+        { "label": "SELF USB NO RTOS: Clean", "type": "shell", "command": "make clean", "options": { "cwd": "${workspaceFolder}/self_usb_no_rtos" }, "problemMatcher": [] },
+        { "label": "SELF USB NO RTOS: Show timeline (simulator)", "type": "shell", "command": "make sim", "options": { "cwd": "${workspaceFolder}/self_usb_no_rtos" }, "problemMatcher": [] },
+        { "label": "SELF USB NO RTOS: Test (simulator)", "type": "shell", "command": "make test-sim", "options": { "cwd": "${workspaceFolder}/self_usb_no_rtos" }, "problemMatcher": [] },
+        { "label": "SELF USB NO RTOS: Run (E2 Lite)", "type": "shell", "command": "make run", "options": { "cwd": "${workspaceFolder}/self_usb_no_rtos" }, "problemMatcher": [] },
+        { "label": "SELF USB NO RTOS: Flash (E2 Lite)", "type": "shell", "command": "make flash", "options": { "cwd": "${workspaceFolder}/self_usb_no_rtos" }, "problemMatcher": [] },
+        { "label": "SELF USB NO RTOS: Test (hardware)", "type": "shell", "command": "make test-hw", "options": { "cwd": "${workspaceFolder}/self_usb_no_rtos" }, "problemMatcher": [] }
     ]
 }
