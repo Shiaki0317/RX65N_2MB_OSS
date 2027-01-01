@@ -233,7 +233,8 @@ bool usb_hw_ep_write(uint8_t ep, const void *data, size_t len)
 {
     unsigned pipe = pipe_of(ep);
 
-    if (!pipe_acquire(pipe)) {
+    /* 停止中に入れると、解除のときに捨てられてしまう */
+    if (usb_hw_ep_is_stalled(ep) || !pipe_acquire(pipe)) {
         return false;
     }
     fifo_write(&USB0.D0FIFO, data, len);

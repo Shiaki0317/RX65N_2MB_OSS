@@ -16,7 +16,7 @@ void   usb_hw_ep0_stall(void);                           /* 「対応してい�
 bool   usb_hw_ep_open(uint8_t ep, uint8_t type, uint16_t size);
 void   usb_hw_ep_close_all(void);
 int    usb_hw_ep_read(uint8_t ep, void *buf, size_t space);      /* 1パケット読む。なければ-1、入りきらなければ-1 (残す) */
-bool   usb_hw_ep_write(uint8_t ep, const void *data, size_t len); /* 1パケット預ける。空きがなければfalse */
+bool   usb_hw_ep_write(uint8_t ep, const void *data, size_t len); /* 1パケット預ける。空きがないか、停止中ならfalse */
 void   usb_hw_ep_flush(uint8_t ep);                      /* 回路にたまっているパケットを捨てる */
 void   usb_hw_ep_stall(uint8_t ep);
 void   usb_hw_ep_clear_stall(uint8_t ep);                /* 停止を解き、パケットの順番 (DATA0/1) を最初に戻す */

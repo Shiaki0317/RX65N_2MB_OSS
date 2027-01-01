@@ -69,7 +69,7 @@ int usb_hw_ep_read(uint8_t ep, void *buf, size_t space)
 bool usb_hw_ep_write(uint8_t ep, const void *data, size_t len)
 {
     CHECK(ep == USB_CDC_EP_IN && len <= 64);
-    if (!s_open[ep] || s_in_count == 2) {
+    if (!s_open[ep] || s_stalled[ep] || s_in_count == 2) {
         return false;
     }
     memcpy(s_in[s_in_count].data, data, len);
@@ -78,7 +78,11 @@ bool usb_hw_ep_write(uint8_t ep, const void *data, size_t len)
 }
 void usb_hw_ep_flush(uint8_t ep) { if (ep == USB_CDC_EP_IN) { s_in_count = 0; } }
 void usb_hw_ep_stall(uint8_t ep) { s_stalled[ep] = true; }
-void usb_hw_ep_clear_stall(uint8_t ep) { s_stalled[ep] = false; }
+void usb_hw_ep_clear_stall(uint8_t ep)
+{
+    s_stalled[ep] = false;
+    usb_hw_ep_flush(ep);                /* 実物と同じく、回路に残っている分は捨てる */
+}
 bool usb_hw_ep_is_open(uint8_t ep) { return s_open[ep]; }
 bool usb_hw_ep_is_stalled(uint8_t ep) { return s_stalled[ep]; }
 
@@ -182,6 +186,14 @@ static void test_standard_requests(void)
     CHECK(request(0x82, 0, 0, 0x82, 2) == SENT && s_reply[0] == 1);
     CHECK(request(0x02, 1, 0, 0x82, 0) == ACKED && !s_stalled[0x82]);
     CHECK(request(0x82, 0, 0, 0x82, 2) == SENT && s_reply[0] == 0);
+
+    /* 停止中に預けたデータは、解除した後に送られる */
+    uint8_t got[64];
+    CHECK(request(0x02, 3, 0, 0x82, 0) == ACKED);
+    CHECK(usb_cdc_write("halted", 6) == 6 && s_in_count == 0);
+    CHECK(request(0x02, 1, 0, 0x82, 0) == ACKED);
+    CHECK(host_receive(got) == 6 && memcmp(got, "halted", 6) == 0);
+
     CHECK(request(0x02, 3, 0, 0x83, 0) == STALLED);         /* ないエンドポイント */
     CHECK(request(0x82, 0, 0, 0x00, 2) == SENT && s_reply[0] == 0);
     CHECK(request(0x00, 3, 1, 0, 0) == STALLED);            /* リモートウェイクアップ */
