@@ -30,6 +30,7 @@ typedef enum {
 /* ---- アプリから呼ぶ ---- */
 bool        usb_device_init(const usb_descriptors_t *descriptors, const usb_class_t *class_driver);
 usb_state_t usb_device_state(void);
+bool        usb_device_wakeup(void);    /* 休止中のPCを起こす。休止中でないか、PCが許していなければfalse */
 
 /* ---- クラスのon_setupの中から呼ぶ ---- */
 void usb_device_reply(const usb_setup_t *setup, const void *data, size_t len);   /* PCが求めた長さまで返す */

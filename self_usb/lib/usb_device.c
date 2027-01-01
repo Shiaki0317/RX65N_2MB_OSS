@@ -11,6 +11,7 @@ static const usb_class_t       *s_class;
 static usb_setup_t      s_setup;            /* 処理中の要求 */
 static volatile bool    s_attached;
 static volatile bool    s_suspended;
+static bool             s_remote_wakeup;    /* PCが、休止から起こすことを許した */
 static volatile uint8_t s_configuration;    /* PCが選んだ構成の番号。0は未認識 */
 
 static uint16_t config_length(void)
@@ -137,9 +138,19 @@ static bool device_request(const usb_setup_t *setup)
 
     switch (setup->bRequest) {
     case USB_REQ_GET_STATUS:
-        reply[0] = s_desc->configuration[7] >> 6 & 1u;      /* 自己給電かどうか */
+        reply[0] = (uint8_t)(((s_desc->configuration[7] & USB_ATTR_SELF_POWERED) ? 1u : 0u) |
+                             (s_remote_wakeup ? 2u : 0u));
         reply[1] = 0;
         usb_device_reply(setup, reply, 2);
+        return true;
+    case USB_REQ_SET_FEATURE:
+    case USB_REQ_CLEAR_FEATURE:
+        if (setup->wValue != USB_FEATURE_REMOTE_WAKEUP ||
+            !(s_desc->configuration[7] & USB_ATTR_REMOTE_WAKEUP)) {
+            return false;
+        }
+        s_remote_wakeup = setup->bRequest == USB_REQ_SET_FEATURE;
+        usb_hw_ep0_ack();
         return true;
     case USB_REQ_GET_DESCRIPTOR:
         return get_descriptor(setup);
@@ -259,6 +270,7 @@ void usb_device_on_endpoint(uint8_t ep)
 void usb_device_on_reset(void)
 {
     s_suspended = false;
+    s_remote_wakeup = false;                /* 許可は、接続をやり直すと消える */
     unconfigure();
     usb_os_notify(USB_EVENT_STATE);
 }
@@ -273,6 +285,7 @@ void usb_device_on_vbus(bool present)
 {
     s_attached = present;
     s_suspended = false;
+    s_remote_wakeup = false;
     if (!present) {
         unconfigure();
     }
@@ -298,4 +311,16 @@ usb_state_t usb_device_state(void)
         return USB_ATTACHED;
     }
     return s_suspended ? USB_SUSPENDED : USB_CONFIGURED;
+}
+
+bool usb_device_wakeup(void)
+{
+    uint32_t key = usb_os_lock();
+    bool ok = s_suspended && s_remote_wakeup;
+
+    if (ok) {
+        usb_hw_wakeup();
+    }
+    usb_os_unlock(key);
+    return ok;
 }

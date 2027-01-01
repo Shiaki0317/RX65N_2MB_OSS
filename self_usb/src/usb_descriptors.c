@@ -25,7 +25,7 @@ static const uint8_t s_configuration[] = {
     2,                              /* インターフェースの数 */
     1,                              /* 構成の番号 */
     0,                              /* 構成の名前: なし */
-    0xC0,                           /* 自己給電 */
+    USB_ATTR_ALWAYS | USB_ATTR_SELF_POWERED | USB_ATTR_REMOTE_WAKEUP,
     100 / 2,                        /* 最大電流 100mA (2mA単位) */
     USB_CDC_DESCRIPTOR(0, STR_CDC),
 };

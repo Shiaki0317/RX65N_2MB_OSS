@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """usage: hw_ext.py GDB ELF
 
-PCの休止と復帰、エンドポイントの停止 (STALL) を実機で検証する。先にsudo scripts/install_udev_test.shが必要
+PCの休止と復帰、機器からPCを起こす機能、エンドポイントの停止 (STALL) を実機で検証する。先にsudo scripts/install_udev_test.shが必要
 """
 import errno
 import os
@@ -19,7 +19,7 @@ EP_OUT, EP_IN = 0x02, 0x82
 
 def snapshot(b):
     b.halt()
-    got = {k: b.value(f"(int){k}") for k in ("s_suspended", "s_configuration", "s_attached")}
+    got = {k: b.value(f"(int){k}") for k in ("s_suspended", "s_remote_wakeup", "s_configuration")}
     got["dvsq"] = b.value("*(unsigned short *)0xA0040") >> 4 & 7
     b.run()
     return got
@@ -29,16 +29,52 @@ def power(dev):
     return (dev / "power/runtime_status").read_text().strip()
 
 
+def press(b):
+    """SW1の端子 (P03) を、0を出す出力に0.1秒だけ切り替え、スイッチを押したのと同じ状態を作る"""
+    for pdr in (0x08, 0):
+        b.halt()
+        b.cmd("set var *(unsigned char *)0x8C020 = 0")          # PORT0.PODR
+        b.cmd(f"set var *(unsigned char *)0x8C000 = {pdr}")     # PORT0.PDR
+        b.run()
+        time.sleep(0.1)
+
+
+def test_wakeup(b, dev, log):
+    """PCは、ポートが開いている間だけ、機器から起こすことを許す (Linuxのcdc_acmの場合)"""
+    def asleep():
+        return usbhost.wait(lambda: power(dev) == "suspended", 10)
+
+    devnum = usbhost.info(dev)["devnum"]
+    with usbfs.Device(dev):                 # ドライバを付け直し、一度も開いていない状態にする
+        pass
+    node = usbhost.wait(lambda: usbhost.tty_of(dev), 10)
+    slept, s = asleep(), snapshot(b)
+    press(b)
+    time.sleep(1)
+    text = log.read(0.2)
+    check("許されていなければ起こさない", slept and s["s_remote_wakeup"] == 0 and power(dev) == "suspended" and text == b"",
+          f"許可={s['s_remote_wakeup']}、PC側={power(dev)}、記録={text!r}")
+    with usbhost.Port(node) as p:
+        for i in range(1, 6):
+            slept, s = asleep(), snapshot(b)
+            press(b)
+            woke = usbhost.wait(lambda: power(dev) == "active", 2)
+            after = snapshot(b)
+            text = log.read(0.2)
+            data = os.urandom(1000)
+            ok = p.echo(data, 3)[0] == data
+            check(f"機器からPCを起こす{i}回目", slept and s["s_suspended"] == 1 and s["s_remote_wakeup"] == 1 and woke and
+                  after["s_suspended"] == 0 and text == b"USB: wakeup\r\n" and ok,
+                  f"{'起きた' if woke else '起きない'}、許可={s['s_remote_wakeup']}、記録={text!r}、基板側={after}、"
+                  f"エコー{'一致' if ok else '不一致'}")
+    check("起こしても切断されない", usbhost.info(dev)["devnum"] == devnum, f"devnum={devnum}")
+
+
 def test_suspend(b, dev, log):
-    """ポートを閉じておくと、PCがこの機器だけを休止させる。開くと復帰させる。
-    Linuxは、一度開いたポートの機器を、リモートウェイクアップに対応していなければ休止させない。
-    ドライバを付け直すとこの制限が消えるので、毎回付け直す
-    """
+    """しばらく使わないと、PCがこの機器だけを休止させる。ポートを開くと復帰させる"""
     devnum = usbhost.info(dev)["devnum"]
     for i in range(1, 6):
-        with usbfs.Device(dev):
-            pass
-        node = usbhost.wait(lambda: usbhost.tty_of(dev), 10)
+        node = usbhost.tty_of(dev)
         slept = usbhost.wait(lambda: power(dev) == "suspended", 10)
         s = snapshot(b)
         check(f"休止{i}回目", slept and s["s_suspended"] == 1 and s["s_configuration"] == 1 and s["dvsq"] == 7,
@@ -156,6 +192,7 @@ def main():
         with usbhost.Port(usbhost.tty_of(usbhost.find(usbhost.LOG_VID, usbhost.LOG_PID))) as log:
             log.read(0.5)
             test_suspend(b, dev, log)
+            test_wakeup(b, dev, log)
         test_stall(b, dev)
         test_reset(dev)
         b.halt()

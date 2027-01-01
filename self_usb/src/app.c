@@ -41,7 +41,7 @@ static void usb_task(void *arg)
 
 TASK_MEMORY(state_task, 256);
 
-/* PCに認識されたか、切断されたかを見張る */
+/* PCに認識されたか、切断されたか、休止しているかを見張る */
 static void state_task(void *arg)
 {
     usb_state_t state = USB_DETACHED;
@@ -58,7 +58,30 @@ static void state_task(void *arg)
             app_log("USB: unmounted\r\n");
         }
         mounted = now;
+        if (state == USB_SUSPENDED) {
+            board_led_on(SUSPEND_LED);
+        } else {
+            board_led_off(SUSPEND_LED);
+        }
         state = usb_device_wait_change(state, portMAX_DELAY);
+    }
+}
+
+TASK_MEMORY(wakeup_task, 256);
+
+/* PCの休止中にスイッチが押されたら、PCを起こす */
+static void wakeup_task(void *arg)
+{
+    bool before = true;
+
+    (void)arg;
+    for (;;) {
+        bool pressed = (board_sw_read() & WAKEUP_SW) != 0;
+        if (pressed && !before && usb_device_wakeup()) {
+            app_log("USB: wakeup\r\n");
+        }
+        before = pressed;
+        vTaskDelay(pdMS_TO_TICKS(WAKEUP_POLL_MS));
     }
 }
 
@@ -103,5 +126,6 @@ void app_init(void)
     TASK_START(blink_task, BLINK_PRIORITY);
     TASK_START(usb_task, USB_PRIORITY);
     TASK_START(state_task, USB_PRIORITY);
+    TASK_START(wakeup_task, BLINK_PRIORITY);
     TASK_START(log_task, LOG_PRIORITY);
 }

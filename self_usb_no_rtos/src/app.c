@@ -31,7 +31,7 @@ static void echo_poll(void)
     }
 }
 
-/* PCに認識されたか、切断されたかを見張る */
+/* PCに認識されたか、切断されたか、休止しているかを見張る */
 static void state_poll(void)
 {
     static bool mounted;
@@ -46,6 +46,26 @@ static void state_poll(void)
         app_log("USB: unmounted\r\n");
     }
     mounted = now;
+    if (state == USB_SUSPENDED) {
+        board_led_on(SUSPEND_LED);
+    } else {
+        board_led_off(SUSPEND_LED);
+    }
+}
+
+/* PCの休止中にスイッチが押されたら、PCを起こす */
+static void wakeup_poll(void)
+{
+    static uint32_t last;
+    static bool before = true;
+
+    if (board_every(&last, WAKEUP_POLL_MS)) {
+        bool pressed = (board_sw_read() & WAKEUP_SW) != 0;
+        if (pressed && !before && usb_device_wakeup()) {
+            app_log("USB: wakeup\r\n");
+        }
+        before = pressed;
+    }
 }
 
 /* ---- 登録 ---- */
@@ -64,6 +84,7 @@ void app_loop(void)
 {
     echo_poll();
     state_poll();
+    wakeup_poll();
     blink_poll();
     log_poll();
 }

@@ -61,6 +61,8 @@ static size_t         s_rx_left;
 static bool           s_rx_active;
 static bool           s_rx_accepted;
 
+static bool s_asleep;                   /* PCが休止させている */
+
 /* ---- FIFOの読み書き ---- */
 
 static void fifo_read(volatile void *port, uint8_t *buf, size_t len)
@@ -421,6 +423,12 @@ static void vbus_changed(void)
     usb_device_on_vbus(present);
 }
 
+static void sleep_changed(bool asleep)
+{
+    s_asleep = asleep;
+    usb_device_on_suspend(asleep);
+}
+
 static void bus_state_changed(uint16_t dvsq)
 {
     if (dvsq == 1) {
@@ -430,8 +438,14 @@ static void bus_state_changed(uint16_t dvsq)
         usb_hw_ep_close_all();
         usb_device_on_reset();
     } else if (dvsq >= 4) {
-        usb_device_on_suspend(true);
+        sleep_changed(true);
     }
+}
+
+/* 信号 (K状態) を約10ms出すところまで回路が行い、WKUPは自動で0に戻る。休止中にだけ呼ぶ */
+void usb_hw_wakeup(void)
+{
+    USB0.DVSTCTR0.BIT.WKUP = 1;
 }
 
 void __attribute__((interrupt)) usb0_usbi0_isr(void)
@@ -446,8 +460,9 @@ void __attribute__((interrupt)) usb0_usbi0_isr(void)
         if (sts & INT_VBINT) {
             vbus_changed();
         }
-        if (sts & INT_RESM) {
-            usb_device_on_suspend(false);
+        /* PCが起きたときはRESMが来る。こちらから起こしたときは来ないので、状態の番号で気づく */
+        if ((sts & INT_RESM) || (s_asleep && STS_DVSQ(sts) < 4)) {
+            sleep_changed(false);
         }
         if (sts & INT_DVST) {
             bus_state_changed(STS_DVSQ(sts));

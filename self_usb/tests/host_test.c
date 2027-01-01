@@ -30,6 +30,9 @@ static int      s_out_count, s_in_count;
 static bool     s_open[256], s_stalled[256];
 static int      s_locked, s_notified[USB_EVENT_COUNT];
 
+static int s_wakeups;
+
+void usb_hw_wakeup(void) { CHECK(s_locked == 1); s_wakeups++; }
 bool usb_hw_init(void) { usb_device_on_vbus(true); return true; }
 void usb_hw_ep0_send(const void *data, size_t len, bool zlp)
 {
@@ -196,7 +199,7 @@ static void test_standard_requests(void)
 
     CHECK(request(0x02, 3, 0, 0x83, 0) == STALLED);         /* ないエンドポイント */
     CHECK(request(0x82, 0, 0, 0x00, 2) == SENT && s_reply[0] == 0);
-    CHECK(request(0x00, 3, 1, 0, 0) == STALLED);            /* リモートウェイクアップ */
+    CHECK(request(0x00, 3, 2, 0, 0) == STALLED);            /* 試験モード (ハイスピード用) */
 }
 
 static void test_cdc_requests(void)
@@ -315,6 +318,37 @@ static void test_parked_packets(void)
     CHECK(got == sent);
 }
 
+/* PCを起こせるのは、休止中で、PCが許しているときだけ */
+static void test_remote_wakeup(void)
+{
+    CHECK(request(0x80, 6, 0x0200, 0, 9) == SENT && (s_reply[7] & 0x20));
+    CHECK(!usb_device_wakeup());
+    usb_device_on_suspend(true);
+    CHECK(!usb_device_wakeup() && s_wakeups == 0);          /* 許されていない */
+    usb_device_on_suspend(false);
+
+    CHECK(request(0x00, 3, 1, 0, 0) == ACKED);
+    CHECK(request(0x80, 0, 0, 0, 2) == SENT && s_reply[0] == 3);
+    CHECK(!usb_device_wakeup() && s_wakeups == 0);          /* 休止していない */
+    usb_device_on_suspend(true);
+    CHECK(usb_device_wakeup() && s_wakeups == 1);
+    usb_device_on_suspend(false);
+
+    CHECK(request(0x00, 1, 1, 0, 0) == ACKED);
+    CHECK(request(0x80, 0, 0, 0, 2) == SENT && s_reply[0] == 1);
+    usb_device_on_suspend(true);
+    CHECK(!usb_device_wakeup() && s_wakeups == 1);
+    usb_device_on_suspend(false);
+
+    /* 許可は、バスリセットで消える */
+    CHECK(request(0x00, 3, 1, 0, 0) == ACKED);
+    usb_device_on_reset();
+    usb_device_on_suspend(true);
+    CHECK(!usb_device_wakeup() && s_wakeups == 1);
+    usb_device_on_suspend(false);
+    CHECK(request(0, 9, 1, 0, 0) == ACKED);
+}
+
 static void test_disconnect(void)
 {
     uint8_t buf[64] = { 0 };
@@ -350,6 +384,7 @@ int main(void)
     test_packets();
     test_random_echo();
     test_parked_packets();
+    test_remote_wakeup();
     test_disconnect();
     if (s_failed) {
         printf("NG: %d件中%d件が不合格\n", s_checked, s_failed);

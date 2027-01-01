@@ -36,6 +36,7 @@ typedef struct {
 #define USB_REQ_GET_INTERFACE       10u
 #define USB_REQ_SET_INTERFACE       11u
 #define USB_FEATURE_ENDPOINT_HALT   0u
+#define USB_FEATURE_REMOTE_WAKEUP   1u
 
 /* 記述子の種類 */
 #define USB_DESC_DEVICE         1u
@@ -45,6 +46,11 @@ typedef struct {
 #define USB_DESC_ENDPOINT       5u
 #define USB_DESC_IAD            11u
 #define USB_DESC_CS_INTERFACE   0x24u
+
+/* 構成記述子のbmAttributes */
+#define USB_ATTR_ALWAYS         0x80u   /* 必ず1にする決まり */
+#define USB_ATTR_SELF_POWERED   0x40u   /* 自分の電源で動く */
+#define USB_ATTR_REMOTE_WAKEUP  0x20u   /* PCを休止から起こせる */
 
 /* 転送の種類 */
 #define USB_EP_BULK             2u

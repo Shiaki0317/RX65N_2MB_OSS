@@ -76,7 +76,7 @@ run: $(ELF)           ## 実機へ書き込み、Ctrl+Cまで動かし続ける
 test-hw: $(ELF)       ## 実機へ書き込み、動作を自動検証
 	python3 scripts/hw.py test $(GDB) $(ELF)
 
-test-hw-ext: $(ELF)   ## 実機へ書き込み、休止と復帰、停止 (STALL) を検証。先にsudo scripts/install_udev_test.sh
+test-hw-ext: $(ELF)   ## 実機へ書き込み、休止と復帰、PCを起こす機能、停止 (STALL) を検証。先にsudo scripts/install_udev_test.sh
 	python3 scripts/hw_ext.py $(GDB) $(ELF)
 
 clean:
