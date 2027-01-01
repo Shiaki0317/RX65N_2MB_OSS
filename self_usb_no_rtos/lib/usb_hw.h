@@ -7,6 +7,7 @@
 /* ---- 上の層 (usb_device.c) から呼ぶ関数 ----
  * 割り込みの中か、usb_os_lock()で割り込みを止めた状態で呼ぶ (usb_hw_initを除く) */
 bool   usb_hw_init(void);                                /* 回路を起動し、ケーブルがあれば接続を知らせる */
+void   usb_hw_attach(bool attach);                       /* falseにすると、PCからは抜かれたように見える */
 void   usb_hw_wakeup(void);                              /* 休止中のPCに「起きて」の信号を送る */
 
 void   usb_hw_ep0_send(const void *data, size_t len, bool zlp);  /* 要求への返事。zlp: 最後に長さ0のパケットを付ける */

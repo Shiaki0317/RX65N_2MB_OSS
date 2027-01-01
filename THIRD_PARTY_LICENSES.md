@@ -5,7 +5,7 @@
 | ソフトウェア | 場所 | ライセンス | 全文 |
 | --- | --- | --- | --- |
 | RX65N レジスタ定義 (ルネサス エレクトロニクス) | 各プロジェクトの`include/iodefine.h` | BSD-3-Clause | [下記](#iodefineh-bsd-3-clause) |
-| FreeRTOSカーネル | `rtos`、`template`、`self_usb`、`usb`の各プロジェクトの`third_party/FreeRTOS-Kernel/` | MIT | 各フォルダの`LICENSE.md` (例: [template](template/third_party/FreeRTOS-Kernel/LICENSE.md)) |
+| FreeRTOSカーネル | `rtos`、`template`、`usb`の各プロジェクトの`third_party/FreeRTOS-Kernel/`、`self_usb/third_party/FreeRTOS-Kernel/` | MIT | 各フォルダの`LICENSE.md` (例: [template](template/third_party/FreeRTOS-Kernel/LICENSE.md)) |
 | TinyUSB | `usb/third_party/tinyusb/` (`src/`のみ) | MIT | [LICENSE](usb/third_party/tinyusb/LICENSE) |
 
 ビルドした実行ファイルを配布する場合は、組み込まれているソフトウェアの著作権表示とライセンスの全文を、付属文書などに載せてください。

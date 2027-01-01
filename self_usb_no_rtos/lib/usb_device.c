@@ -187,7 +187,7 @@ static bool interface_request(const usb_setup_t *setup)
         usb_hw_ep0_ack();
         return true;
     default:
-        return false;
+        return s_class->on_setup(setup);    /* 種類ごとの記述子など */
     }
 }
 
@@ -311,6 +311,14 @@ usb_state_t usb_device_state(void)
         return USB_ATTACHED;
     }
     return s_suspended ? USB_SUSPENDED : USB_CONFIGURED;
+}
+
+void usb_device_attach(bool attach)
+{
+    uint32_t key = usb_os_lock();
+
+    usb_hw_attach(attach);
+    usb_os_unlock(key);
 }
 
 bool usb_device_wakeup(void)

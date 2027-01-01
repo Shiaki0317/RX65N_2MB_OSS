@@ -1,6 +1,6 @@
 # 自作USBライブラリのチュートリアル (RTOSあり)
 
-USBのライブラリを、TinyUSBを使わずに、空のフォルダから自分で書く教材です。完成すると、[self_usb](../self_usb/README.md)と同じものになります。FreeRTOSの上で動かします。
+USBのライブラリを、TinyUSBを使わずに、空のフォルダから自分で書く教材です。完成すると、[self_usb/cdc_echo](../self_usb/cdc_echo/README.md)と同じものになります。FreeRTOSの上で動かします。
 
 [usb_tutorial](../usb_tutorial/README.md)のステップ4まで終えた人を想定しています。そこではTinyUSBが引き受けていた仕事を、この教材では自分で作ります。
 
