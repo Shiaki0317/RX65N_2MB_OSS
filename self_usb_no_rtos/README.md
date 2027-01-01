@@ -1,44 +1,38 @@
 # 自作USBライブラリ (RTOSなし)
 
-USBのライブラリを、TinyUSBを使わずに一から書いたものです。自分で一から書いて学びたい人には、[チュートリアル](../self_usb_no_rtos_tutorial/README.md)があります。RSK+ RX65N-2MBが、PCから仮想シリアルポート (CDC) として見え、送った文字がそのまま返ります。FreeRTOSを使う版は[self_usb](../self_usb/README.md)です。
+USBのライブラリを、TinyUSBを使わずに一から書いたものと、それを使う5つのサンプルです。RTOSを使わず、1つのメインループで動きます。FreeRTOSを使う版は[self_usb](../self_usb/README.md)です。
 
-ライブラリの仕組み、関数の一覧、対応していないこと、検証の結果は、[self_usbの説明](../self_usb/README.md)にまとめています。ここには、RTOSなしで違う所だけを書きます。
+自分で一から書いて学びたい人には、[チュートリアル](../self_usb_no_rtos_tutorial/README.md)があります。
 
-## 動作
+## サンプル
 
-| 見る所 | 正常な動作 |
-| --- | --- |
-| LED0 (緑) | 500msごとに点灯と消灯を繰り返す |
-| LED1 (橙) | PCに認識されている間、点灯する |
-| LED2 (赤) | PCがこの機器を休止させている間、点灯する |
-| SW1 | 休止中に押すと、PCを起こす ([条件](../self_usb/README.md#pcを休止から起こす)がある) |
-| G1CUSB0のシリアル (115200bps) | `RX65N self-made USB (no RTOS)`、`USB: mounted`、PCを起こすと`USB: wakeup`、抜くと`USB: unmounted` |
-| PCの`lsusb` | `cafe:4010` (学習用の番号。製品には使えない) |
-
-接続とジャンパ (J7=2-3、J16=1-2)、コマンドは[self_usb](../self_usb/README.md#接続)と同じです。
-
-## 処理の流れ
-
-```text
-USB割り込み                       PCの要求に答え、パケットとバッファの間でデータを移す
-
-app_loop (何度でも呼ばれる)
- ├ echo_poll   届いた分を読み、送信の空きに入る分だけ返す
- ├ state_poll  接続の状態が変わったら、LED1、LED2と記録に出す
- ├ wakeup_poll 休止中にSW1が押されたら、PCを起こす
- ├ blink_poll  500msごとにLED0を切り替える
- └ log_poll    記録を1文字ずつG1CUSB0へ送る
-```
-
-PCの要求には割り込みの中で答えるので、TinyUSBの`tud_task`のように、メインループから呼び続ける関数はありません。ただし、`app_loop`の中で待つと、エコーと点滅は止まります。
-
-## RTOSありとの違い
-
-| 項目 | RTOSなし | RTOSあり |
+| フォルダ | 内容 | PCから見える番号 |
 | --- | --- | --- |
-| 違いを閉じ込めたファイル | `lib/usb_bare.c` | `lib/usb_rtos.c`、`lib/usb_rtos.h` |
-| 割り込みを待たせる方法 | 割り込みをすべて禁止し、元に戻す | `taskENTER_CRITICAL` |
-| 出来事の伝え方 | 伝えない。毎周、自分で見る | セマフォで、待っているタスクを起こす |
-| データの読み方 | `usb_cdc_read` (なければ0を返す) | `usb_cdc_read_wait` (届くまで待つ) |
+| [cdc_echo](cdc_echo/README.md) | 仮想シリアルポート。送った文字がそのまま返る。休止中のPCを起こすこともできる | `cafe:4010` |
+| [cdc_led](cdc_led/README.md) | PCから送った文字でLEDを操作する | `cafe:4012` |
+| [hid_keyboard](hid_keyboard/README.md) | スイッチを押すと文字が入力されるキーボード | `cafe:4014` |
+| [msc_ramdisk](msc_ramdisk/README.md) | 基板のRAMに保存するUSBメモリ | `cafe:4016` |
+| [host_demo](host_demo/README.md) | 基板にキーボードやUSBメモリをつなぐ (ホスト)。**ジャンパの変更が必要** | - |
 
-`lib/`のほかのファイルは、2つの版で同じ内容です。片方を直したら、もう片方にもコピーしてください。
+接続、始め方、対応していないことは、[self_usbの説明](../self_usb/README.md#接続)と同じです。
+
+## 資料
+
+| 文書 | 内容 |
+| --- | --- |
+| [01_解説書.md](doc/01_解説書.md) | RTOSありとの違い、メインループで守ること |
+| [02_手順書.md](doc/02_手順書.md) | RTOSありのプログラムを、RTOSなしに移す手順 |
+| [03_実施内容.md](doc/03_実施内容.md) | 作ったもの、確認の結果 |
+
+ライブラリの仕組みは、RTOSの有無に関係しません。[self_usbの解説書](../self_usb/doc/01_解説書.md)を見てください。
+
+## ライブラリのファイル
+
+`lib/`の中で、RTOSありと違うのは次のファイルだけです。
+
+| | RTOSなし | RTOSあり |
+| --- | --- | --- |
+| デバイス | `usb_bare.c` | `usb_rtos.c`、`usb_rtos.h` |
+| ホスト | `usb_bare.c` (同じもの) | `usb_host_rtos.c`、`usb_host_rtos.h` |
+
+ほかのファイルは、2つの版で同じ内容です。**片方を直したら、もう片方にもコピーしてください。**

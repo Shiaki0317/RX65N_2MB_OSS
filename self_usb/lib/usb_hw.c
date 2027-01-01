@@ -415,12 +415,20 @@ static void ep0_status(uint16_t stage)
 
 /* ---- 接続と割り込み ---- */
 
+static bool s_hidden;                   /* わざと切り離している */
+
 static void vbus_changed(void)
 {
-    bool present = (USB0.INTSTS0.WORD & STS_VBUS) != 0;
+    bool present = (USB0.INTSTS0.WORD & STS_VBUS) != 0 && !s_hidden;
 
     USB0.SYSCFG.BIT.DPRPU = present;            /* D+を引き上げると、PCが接続に気づく */
     usb_device_on_vbus(present);
+}
+
+void usb_hw_attach(bool attach)
+{
+    s_hidden = !attach;
+    vbus_changed();
 }
 
 static void sleep_changed(bool asleep)

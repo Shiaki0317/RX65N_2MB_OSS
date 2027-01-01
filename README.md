@@ -21,8 +21,8 @@ Renesas Starter Kit+ for RX65N-2MBのプログラムを、LinuxのGCC、Make、V
 | [usb/msc_ramdisk](usb/msc_ramdisk/README.md) | 基板のRAMに保存するUSBメモリ | FreeRTOS、TinyUSB |
 | [usb/host_demo](usb/host_demo/README.md) | 基板にキーボードやUSBメモリをつなぐ (ホスト)。USBハブを使えば2台まで。**ジャンパの変更が必要** | FreeRTOS、TinyUSB |
 | [usb_no_rtos](usb_no_rtos/doc/README.md) | `usb`と同じ5つのサンプルとひな形を、RTOSを使わずに作り直したもの。`host_demo`は**ジャンパの変更が必要** | TinyUSB |
-| [self_usb](self_usb/README.md) | USBのライブラリを自作した仮想シリアルポート。休止中のPCを起こすこともできる | FreeRTOS、自作ライブラリ |
-| [self_usb_no_rtos](self_usb_no_rtos/README.md) | 同じ自作ライブラリを、RTOSを使わずに動かすもの | 自作ライブラリ |
+| [self_usb](self_usb/README.md) | USBのライブラリを自作し、`usb`と同じ5つのサンプルを動かすもの。`host_demo`は**ジャンパの変更が必要** | FreeRTOS、自作ライブラリ |
+| [self_usb_no_rtos](self_usb_no_rtos/README.md) | 同じ自作ライブラリと5つのサンプルを、RTOSを使わずに動かすもの | 自作ライブラリ |
 
 初めての人は、[USBチュートリアル](usb_tutorial/README.md)から始めてください。環境構築から`usb`の5つのサンプルまでを、8つのステップで順に作りながら学べます。最初に、USBと開発環境の技術の[全体像](usb_tutorial/00_全体像.md)を示しています。RTOSを使わずに学びたい人には、同じ構成の[USBチュートリアル (RTOSなし)](usb_no_rtos_tutorial/README.md)があります。
 
@@ -99,6 +99,7 @@ VS Codeでは、`demo`などの中ではなく`RX65N_2MB_OSS`フォルダを開�
 | 知りたいこと | 資料 |
 | --- | --- |
 | 環境構築からUSBまでを、順を追って学ぶ方法 | [USBチュートリアル](usb_tutorial/README.md)、[RTOSなし版](usb_no_rtos_tutorial/README.md) |
+| 自作したUSBライブラリの仕組み、自分の機器の作り方、試験の結果 | [解説書](self_usb/doc/01_解説書.md)、[手順書](self_usb/doc/02_手順書.md)、[試験結果](self_usb/doc/04_試験結果.md)、[RTOSなし版](self_usb_no_rtos/doc/README.md) |
 | USBのライブラリを、TinyUSBを使わずに自分で書く方法 | [自作ライブラリのチュートリアル](self_usb_tutorial/README.md)、[RTOSなし版](self_usb_no_rtos_tutorial/README.md) |
 | 環境の作り方、接続できないときの対処 | [環境構築手順](demo/doc/01_環境構築手順.md) |
 | 全プロジェクトに共通の仕組み (Makefile、リンカスクリプト、startup.S、vectors.c、board.c、main.c、app.c、usb_port.c、usb_descriptors.c、tusb_config.h、FreeRTOS、デバッガの設定、デバッグ用スクリプト) | [共通の仕組み](doc/README.md) |
